@@ -3987,7 +3987,7 @@
               <span class="leadingMultiplicationBar" style="grid-row: 3;"></span>
               <button class="answerBox" id="leadingTensHundredsInput" type="button" data-value="" aria-label="十の位の掛け算、百の位" style="grid-column: 2; grid-row: 4;"></button>
               <button class="answerBox" id="leadingTensTensInput" type="button" data-value="" aria-label="十の位の掛け算、十の位" style="grid-column: 3; grid-row: 4;"></button>
-              <span class="leadingMultiplicationDigit leadingMultiplicationZero" id="leadingFixedZero" style="grid-column: 4; grid-row: 4;">0</span>
+              <span class="leadingMultiplicationDigit leadingMultiplicationZero" id="leadingFixedZero" style="grid-column: 4; grid-row: 5;" hidden>0</span>
               <button class="answerBox" id="leadingOnesTensInput" type="button" data-value="" aria-label="一の位の掛け算、十の位" style="grid-column: 3; grid-row: 5;"></button>
               <button class="answerBox" id="leadingOnesOnesInput" type="button" data-value="" aria-label="一の位の掛け算、一の位" style="grid-column: 4; grid-row: 5;"></button>
               <span class="leadingMultiplicationBar" id="leadingTotalBar" style="grid-row: 6;"></span>
@@ -8096,8 +8096,8 @@
 
       function leadingMultiplicationSlots() {
         if (!longMultiplicationProblem?.guided) return LEADING_MULTIPLICATION_ANSWER_SLOTS;
-        const slots = [...LEADING_MULTIPLICATION_TENS_SLOTS];
-        if (leadingMultiplicationStage !== "tens") slots.push(...LEADING_MULTIPLICATION_ONES_SLOTS);
+        const slots = [...LEADING_MULTIPLICATION_ONES_SLOTS];
+        if (leadingMultiplicationStage !== "ones") slots.push(...LEADING_MULTIPLICATION_TENS_SLOTS);
         if (leadingMultiplicationStage === "answer") slots.push(...LEADING_MULTIPLICATION_ANSWER_SLOTS);
         return slots;
       }
@@ -8117,18 +8117,22 @@
       }
 
       function updateLeadingMultiplicationSlots() {
-        const visible = new Set(leadingMultiplicationSlots());
+        const visible = new Set(longMultiplicationProblem?.guided
+          ? [...LEADING_MULTIPLICATION_ONES_SLOTS, ...LEADING_MULTIPLICATION_TENS_SLOTS, ...LEADING_MULTIPLICATION_ANSWER_SLOTS]
+          : LEADING_MULTIPLICATION_ANSWER_SLOTS);
         [...LEADING_MULTIPLICATION_TENS_SLOTS, ...LEADING_MULTIPLICATION_ONES_SLOTS, ...LEADING_MULTIPLICATION_ANSWER_SLOTS]
           .forEach(slot => { inputs[slot].hidden = !visible.has(slot); });
-        leadingFixedZero.hidden = !longMultiplicationProblem?.guided;
-        leadingTotalBar.hidden = !longMultiplicationProblem?.guided || leadingMultiplicationStage !== "answer";
+        leadingFixedZero.hidden = true;
+        leadingTotalBar.hidden = !longMultiplicationProblem?.guided;
+        LEADING_MULTIPLICATION_ONES_SLOTS.forEach(slot => { inputs[slot].style.gridRow = "4"; });
+        LEADING_MULTIPLICATION_TENS_SLOTS.forEach(slot => { inputs[slot].style.gridRow = "5"; });
         LEADING_MULTIPLICATION_ANSWER_SLOTS.forEach(slot => {
           inputs[slot].style.gridRow = longMultiplicationProblem?.guided ? "7" : "4";
         });
       }
 
       function resetLeadingMultiplicationEntry() {
-        leadingMultiplicationStage = longMultiplicationProblem?.guided ? "tens" : "answer";
+        leadingMultiplicationStage = longMultiplicationProblem?.guided ? "ones" : "answer";
         updateLeadingMultiplicationSlots();
       }
 
@@ -9307,7 +9311,7 @@
       }
 
       function fractionCalculationExpected(slot) {
-        const answer = fractionCalculationUnreducedAnswer();
+        const answer = fractionCalculationAnswer();
         const reduced = fractionCalculationAnswer();
         const item = fractionCalculationProblem;
         const expectedValues = new Map(item?.needsReciprocal ? [
@@ -9347,9 +9351,7 @@
         const work = fractionCalculationWorkSlots();
         if (fractionCalculationStage === "work") return [...improper, ...work];
         return [...improper, ...work,
-          ...fractionCalculationValueSlots(FRACTION_CALC_NUMERATOR_SLOTS, FRACTION_CALC_DENOMINATOR_SLOTS, fractionCalculationUnreducedAnswer()),
-          ...(fractionCalculationStage === "reduced"
-            ? fractionCalculationValueSlots(FRACTION_CALC_REDUCED_NUMERATOR_SLOTS, FRACTION_CALC_REDUCED_DENOMINATOR_SLOTS, fractionCalculationAnswer()) : [])];
+          ...fractionCalculationValueSlots(FRACTION_CALC_NUMERATOR_SLOTS, FRACTION_CALC_DENOMINATOR_SLOTS, fractionCalculationAnswer())];
       }
 
       function fractionCalculationValueSlots(numeratorSlots, denominatorSlots, value) {
@@ -9379,17 +9381,15 @@
 
       function updateFractionCalculationSlots() {
         if (!fractionCalculationProblem) return;
-        const answer = fractionCalculationUnreducedAnswer();
+        const answer = fractionCalculationAnswer();
         const reduced = fractionCalculationAnswer();
-        const needsReduction = fractionCalculationNeedsReduction();
         const mixed = Boolean(fractionCalculationProblem.needsImproper);
         const work = fractionCalculationProblem.needsReciprocal;
         const showWork = work && fractionCalculationStage !== "improper";
-        const showAnswer = fractionCalculationStage === "answer" || fractionCalculationStage === "reduced";
-        const showReduced = fractionCalculationStage === "reduced";
+        const showAnswer = fractionCalculationStage === "answer";
         const firstIsInteger = fractionCalculationProblem.first.denominator === 1;
         fractionCalculationProblemLine.classList.toggle("withReciprocal", Boolean(work));
-        fractionCalculationProblemLine.classList.toggle("withReduction", needsReduction);
+        fractionCalculationProblemLine.classList.remove("withReduction");
         fractionCalculationProblemLine.classList.toggle("withMixed", mixed);
         fractionCalcImproperEquals.hidden = !mixed;
         fractionCalcImproper.hidden = !mixed;
@@ -9411,14 +9411,13 @@
         });
         const workSlots = fractionCalculationWorkSlots();
         FRACTION_CALC_WORK_SLOTS.forEach(slot => { inputs[slot].hidden = !showWork || !workSlots.includes(slot); });
-        fractionCalcReducedEquals.hidden = !showReduced;
-        fractionCalcReducedAnswer.hidden = !showReduced;
+        fractionCalcReducedEquals.hidden = true;
+        fractionCalcReducedAnswer.hidden = true;
         fractionCalcReducedAnswer.classList.toggle("integerResult", reduced.denominator === 1);
         fractionCalcReducedBar.hidden = reduced.denominator === 1;
         fractionCalcReducedDenominatorRow.hidden = reduced.denominator === 1;
-        const reducedSlots = fractionCalculationValueSlots(FRACTION_CALC_REDUCED_NUMERATOR_SLOTS, FRACTION_CALC_REDUCED_DENOMINATOR_SLOTS, reduced);
         [...FRACTION_CALC_REDUCED_NUMERATOR_SLOTS, ...FRACTION_CALC_REDUCED_DENOMINATOR_SLOTS].forEach(slot => {
-          inputs[slot].hidden = !showReduced || !reducedSlots.includes(slot);
+          inputs[slot].hidden = true;
         });
       }
 
@@ -11435,21 +11434,20 @@
             showWrongConfirmation(answerSignature(), clearIncorrectAnswers);
             return;
           }
-          leadingMultiplicationStage = leadingMultiplicationStage === "tens" ? "ones" : "answer";
+          leadingMultiplicationStage = leadingMultiplicationStage === "ones" ? "tens" : "answer";
           updateLeadingMultiplicationSlots();
           setActive(activeSlotOrder().find(slot => getAnswerValue(slot) !== expected(slot)));
           return;
         }
 
-        if (selectedApp === "fractionCalculation" && (fractionCalculationStage === "improper" || fractionCalculationStage === "work"
-          || (fractionCalculationStage === "answer" && fractionCalculationNeedsReduction()))) {
+        if (selectedApp === "fractionCalculation" && (fractionCalculationStage === "improper" || fractionCalculationStage === "work")) {
           if (!correct) {
             showWrongConfirmation(answerSignature(), clearIncorrectAnswers);
             return;
           }
           fractionCalculationStage = fractionCalculationStage === "improper"
             ? fractionCalculationProblem.needsReciprocal ? "work" : "answer"
-            : fractionCalculationStage === "work" ? "answer" : "reduced";
+            : "answer";
           updateFractionCalculationSlots();
           setActive(activeSlotOrder().find(slot => getAnswerValue(slot) !== expected(slot)));
           return;
