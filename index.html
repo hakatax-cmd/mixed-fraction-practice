@@ -2980,6 +2980,24 @@
       }
       #chooseArea { background: #edf8f4; }
       #chooseMentalDivision { background: #eef5ff; }
+      #chooseLeadingMultiplication { background: #eef8f2; }
+      #leadingMultiplicationProblemLine {
+        min-width: 0; min-height: 0; height: 100%; width: 100%;
+        display: grid; justify-items: center; align-content: start;
+        overflow-y: auto; padding: 20px 8px; touch-action: pan-y;
+      }
+      .practiceCard:has(#leadingMultiplicationProblemLine:not([hidden])) { touch-action: pan-y; }
+      .leadingMultiplicationWork {
+        display: grid; grid-template-columns: repeat(4, 0.8em);
+        column-gap: 0.08em; row-gap: 0.14em; align-items: center; justify-items: center;
+        font-size: 44px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1;
+      }
+      .leadingMultiplicationDigit { display: grid; place-items: center; width: 0.8em; height: 1.2em; }
+      .leadingMultiplicationWork .answerBox { width: 0.8em; height: 1.2em; font-size: inherit; }
+      .leadingMultiplicationBar { width: 100%; height: 4px; background: var(--ink); grid-column: 1 / -1; }
+      .leadingMultiplicationZero { color: var(--muted); }
+      @media (min-width: 400px) { .leadingMultiplicationWork { font-size: 48px; } }
+      @media (min-width: 700px) and (min-height: 700px) { .leadingMultiplicationWork { font-size: 64px; } }
       #mentalDivisionProblemLine { display: grid; justify-items: center; align-content: start; min-width: 0; min-height: 0; padding-top: 32px; }
       .mentalDivisionWork { display: grid; grid-template-columns: 1em .3em repeat(4, 1em); grid-template-rows: repeat(2, 1.2em); row-gap: .18em; align-items: center; justify-items: center; font-size: 44px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
       .mentalDivisionWork .answerBox { font: inherit; width: var(--digit-frame-width); height: var(--digit-frame-height); }
@@ -3090,6 +3108,7 @@
                   <button class="menuButton" id="chooseProportion" type="button">比</button>
                   <button class="menuButton" id="chooseTriangleRatio" type="button">三角形の<br />面積と比</button>
                   <button class="menuButton" id="chooseMentalDivision" type="button">4桁÷1桁の<br />暗算</button>
+                  <button class="menuButton" id="chooseLeadingMultiplication" type="button">新・二桁×一桁</button>
                   <button class="menuButton" id="choosePowers" type="button">乗数</button>
                 </div>
               </section>
@@ -3135,7 +3154,7 @@
         </section>
 
         <section class="cover" id="longMultiplicationCover" hidden>
-          <h1>3&#26689;&times;1&#26689;&#12398;&#25499;&#12369;&#31639;</h1>
+          <h1 id="longMultiplicationCoverTitle">3&#26689;&times;1&#26689;&#12398;&#25499;&#12369;&#31639;</h1>
           <p class="coverPrompt">&#31558;&#31639;&#12391;&#12392;&#12371;&#12358;</p>
           <p class="coverGoal">10&#21839;<br />&#12479;&#12452;&#12512;&#12450;&#12479;&#12483;&#12463;</p>
           <button class="startButton" id="longMultiplicationStartButton" type="button">&#12473;&#12479;&#12540;&#12488;</button>
@@ -3959,6 +3978,24 @@
               <span id="mentalDivisionD4" class="mentalDivisionDigit" style="grid-column: 6; grid-row: 2;"></span>
             </div>
           </div>
+          <div id="leadingMultiplicationProblemLine" hidden>
+            <div class="leadingMultiplicationWork" aria-label="二桁かける一桁の筆算">
+              <span class="leadingMultiplicationDigit" id="leadingTopTens" style="grid-column: 3; grid-row: 1;"></span>
+              <span class="leadingMultiplicationDigit" id="leadingTopOnes" style="grid-column: 4; grid-row: 1;"></span>
+              <span class="leadingMultiplicationDigit" style="grid-column: 1; grid-row: 2;">×</span>
+              <span class="leadingMultiplicationDigit" id="leadingBottom" style="grid-column: 4; grid-row: 2;"></span>
+              <span class="leadingMultiplicationBar" style="grid-row: 3;"></span>
+              <button class="answerBox" id="leadingTensHundredsInput" type="button" data-value="" aria-label="十の位の掛け算、百の位" style="grid-column: 2; grid-row: 4;"></button>
+              <button class="answerBox" id="leadingTensTensInput" type="button" data-value="" aria-label="十の位の掛け算、十の位" style="grid-column: 3; grid-row: 4;"></button>
+              <span class="leadingMultiplicationDigit leadingMultiplicationZero" id="leadingFixedZero" style="grid-column: 4; grid-row: 4;">0</span>
+              <button class="answerBox" id="leadingOnesTensInput" type="button" data-value="" aria-label="一の位の掛け算、十の位" style="grid-column: 3; grid-row: 5;"></button>
+              <button class="answerBox" id="leadingOnesOnesInput" type="button" data-value="" aria-label="一の位の掛け算、一の位" style="grid-column: 4; grid-row: 5;"></button>
+              <span class="leadingMultiplicationBar" id="leadingTotalBar" style="grid-row: 6;"></span>
+              <button class="answerBox" id="leadingAnswerHundredsInput" type="button" data-value="" aria-label="答えの百の位" style="grid-column: 2; grid-row: 7;"></button>
+              <button class="answerBox" id="leadingAnswerTensInput" type="button" data-value="" aria-label="答えの十の位" style="grid-column: 3; grid-row: 7;"></button>
+              <button class="answerBox" id="leadingAnswerOnesInput" type="button" data-value="" aria-label="答えの一の位" style="grid-column: 4; grid-row: 7;"></button>
+            </div>
+          </div>
           <div class="divisionProblemLine" id="divisionProblemLine" hidden>
             <div class="divisionWork">
               <button id="divisionQTensInput" class="answerBox divisionAnswer active" aria-label="&#21830;&#12398;&#21313;&#12398;&#20301;" data-value="" type="button" style="grid-column: 5; grid-row: 1;"></button>
@@ -4108,6 +4145,10 @@
       const BASIC_DIVISION_SLOTS = ["basicDivisionAnswer"];
       const LONG_MULTIPLICATION_TARGET = 10;
       const LONG_MULTIPLICATION_SLOTS = ["longOnes", "longTens", "longThousands", "longHundreds"];
+      const LEADING_MULTIPLICATION_TARGET = 10;
+      const LEADING_MULTIPLICATION_TENS_SLOTS = ["leadingTensHundreds", "leadingTensTens"];
+      const LEADING_MULTIPLICATION_ONES_SLOTS = ["leadingOnesTens", "leadingOnesOnes"];
+      const LEADING_MULTIPLICATION_ANSWER_SLOTS = ["leadingAnswerHundreds", "leadingAnswerTens", "leadingAnswerOnes"];
       const SUBTRACTION_TARGET = 10;
       const SUBTRACTION_SLOTS = ["longOnes", "longTens", "longHundreds", "longThousands"];
       const DOUBLE_MULTIPLICATION_TARGET = 10;
@@ -4174,6 +4215,7 @@
       const BASIC_DIVISION_BEST_KEY = "basicDivisionBestTimeMs";
       const IMPROPER_FRACTION_BEST_KEY = "improperFractionBestTimeMs";
       const LONG_MULTIPLICATION_BEST_KEY = "longMultiplicationBestTimeMsV3";
+      const LEADING_MULTIPLICATION_BEST_KEY = "leadingMultiplicationBestTimeMs";
       const SUBTRACTION_BEST_KEY = "fourDigitSubtractionBestTimeMs";
       const DOUBLE_MULTIPLICATION_BEST_KEY = "doubleMultiplicationBestTimeMs";
       const DIVISION_BEST_KEY = "divisionBestTimeMs";
@@ -4186,6 +4228,7 @@
         BASIC_DIVISION_BEST_KEY,
         IMPROPER_FRACTION_BEST_KEY,
         LONG_MULTIPLICATION_BEST_KEY,
+        LEADING_MULTIPLICATION_BEST_KEY,
         SUBTRACTION_BEST_KEY,
         DOUBLE_MULTIPLICATION_BEST_KEY,
         DIVISION_BEST_KEY,
@@ -4213,6 +4256,7 @@
       const RECORD_DELETE_PIN = "3512";
       const CLEAR_ANSWER_CONFIRM_MS = 1500;
       const APP_LABELS = {
+        leadingMultiplication: "新・二桁×一桁",
         fraction: "\u5e2f\u5206\u6570\u306b\u3059\u308b",
         improperFraction: "\u4eee\u5206\u6570\u306b\u3059\u308b",
         multiplication: "\u4e5d\u4e5d",
@@ -4262,6 +4306,7 @@
         "powers",
         "proportion",
         "triangleRatio",
+        "leadingMultiplication",
       ];
       const MENU_LAYOUT_KEY = "mathPracticeMenuLayoutV3";
       const DAILY_COMPLETION_KEY = "mathPracticeDailyCompletionsV1";
@@ -4287,6 +4332,7 @@
       let longMultiplicationDeck = [];
       let longMultiplicationIndex = 0;
       let longMultiplicationProblem = null;
+      let leadingMultiplicationStage = "answer";
       let subtractionDeck = [];
       let subtractionIndex = 0;
       let subtractionProblem = null;
@@ -4386,6 +4432,13 @@
         mentalDivisionHundreds: document.querySelector("#mentalDivisionHundredsInput"),
         mentalDivisionTens: document.querySelector("#mentalDivisionTensInput"),
         mentalDivisionOnes: document.querySelector("#mentalDivisionOnesInput"),
+        leadingTensHundreds: document.querySelector("#leadingTensHundredsInput"),
+        leadingTensTens: document.querySelector("#leadingTensTensInput"),
+        leadingOnesTens: document.querySelector("#leadingOnesTensInput"),
+        leadingOnesOnes: document.querySelector("#leadingOnesOnesInput"),
+        leadingAnswerHundreds: document.querySelector("#leadingAnswerHundredsInput"),
+        leadingAnswerTens: document.querySelector("#leadingAnswerTensInput"),
+        leadingAnswerOnes: document.querySelector("#leadingAnswerOnesInput"),
         powersThousands: document.querySelector("#powersThousandsInput"),
         powersHundreds: document.querySelector("#powersHundredsInput"),
         powersTens: document.querySelector("#powersTensInput"),
@@ -4757,12 +4810,20 @@
       const basicDivisionCover = document.querySelector("#basicDivisionCover");
       const improperFractionCover = document.querySelector("#improperFractionCover");
       const longMultiplicationCover = document.querySelector("#longMultiplicationCover");
+      const longMultiplicationCoverTitle = document.querySelector("#longMultiplicationCoverTitle");
       const doubleMultiplicationCover = document.querySelector("#doubleMultiplicationCover");
       const divisionCover = document.querySelector("#divisionCover");
       const divisionCoverTitle = document.querySelector("#divisionCoverTitle");
       const divisionCoverPrompt = document.querySelector("#divisionCoverPrompt");
       const divisionCoverGoal = document.querySelector("#divisionCoverGoal");
       const chooseMentalDivision = document.querySelector("#chooseMentalDivision");
+      const chooseLeadingMultiplication = document.querySelector("#chooseLeadingMultiplication");
+      const leadingMultiplicationProblemLine = document.querySelector("#leadingMultiplicationProblemLine");
+      const leadingTopTens = document.querySelector("#leadingTopTens");
+      const leadingTopOnes = document.querySelector("#leadingTopOnes");
+      const leadingBottom = document.querySelector("#leadingBottom");
+      const leadingFixedZero = document.querySelector("#leadingFixedZero");
+      const leadingTotalBar = document.querySelector("#leadingTotalBar");
       const mentalDivisionProblemLine = document.querySelector("#mentalDivisionProblemLine");
       const mentalDivisionDivisor = document.querySelector("#mentalDivisionDivisor");
       const mentalDivisionDigits = [1, 2, 3, 4].map(index => document.querySelector(`#mentalDivisionD${index}`));
@@ -8013,6 +8074,73 @@
         return deck;
       }
 
+      function createLeadingMultiplicationDeck() {
+        const candidates = [];
+        for (let top = 12; top <= 99; top += 1) {
+          for (let bottom = 2; bottom <= 9; bottom += 1) {
+            if (top * bottom >= 100) candidates.push({ top, bottom });
+          }
+        }
+        const deck = [];
+        const used = new Set();
+        for (let index = 0; index < LEADING_MULTIPLICATION_TARGET; index += 1) {
+          const guided = index < 3;
+          const options = candidates.filter(item => !used.has(item.top + ":" + item.bottom)
+            && (!guided || (Math.floor(item.top / 10) * item.bottom >= 10 && (item.top % 10) * item.bottom >= 10)));
+          const item = options[randomInt(0, options.length - 1)];
+          used.add(item.top + ":" + item.bottom);
+          deck.push({ ...item, guided });
+        }
+        return deck;
+      }
+
+      function leadingMultiplicationSlots() {
+        if (!longMultiplicationProblem?.guided) return LEADING_MULTIPLICATION_ANSWER_SLOTS;
+        const slots = [...LEADING_MULTIPLICATION_TENS_SLOTS];
+        if (leadingMultiplicationStage !== "tens") slots.push(...LEADING_MULTIPLICATION_ONES_SLOTS);
+        if (leadingMultiplicationStage === "answer") slots.push(...LEADING_MULTIPLICATION_ANSWER_SLOTS);
+        return slots;
+      }
+
+      function leadingMultiplicationExpected(slot) {
+        if (!longMultiplicationProblem) return "";
+        const { top, bottom } = longMultiplicationProblem;
+        const groups = [
+          [LEADING_MULTIPLICATION_TENS_SLOTS, Math.floor(top / 10) * bottom],
+          [LEADING_MULTIPLICATION_ONES_SLOTS, (top % 10) * bottom],
+          [LEADING_MULTIPLICATION_ANSWER_SLOTS, top * bottom],
+        ];
+        for (const [slots, number] of groups) {
+          if (slots.includes(slot)) return String(number).padStart(slots.length, "0")[slots.indexOf(slot)];
+        }
+        return "";
+      }
+
+      function updateLeadingMultiplicationSlots() {
+        const visible = new Set(leadingMultiplicationSlots());
+        [...LEADING_MULTIPLICATION_TENS_SLOTS, ...LEADING_MULTIPLICATION_ONES_SLOTS, ...LEADING_MULTIPLICATION_ANSWER_SLOTS]
+          .forEach(slot => { inputs[slot].hidden = !visible.has(slot); });
+        leadingFixedZero.hidden = !longMultiplicationProblem?.guided;
+        leadingTotalBar.hidden = !longMultiplicationProblem?.guided || leadingMultiplicationStage !== "answer";
+        LEADING_MULTIPLICATION_ANSWER_SLOTS.forEach(slot => {
+          inputs[slot].style.gridRow = longMultiplicationProblem?.guided ? "7" : "4";
+        });
+      }
+
+      function resetLeadingMultiplicationEntry() {
+        leadingMultiplicationStage = longMultiplicationProblem?.guided ? "tens" : "answer";
+        updateLeadingMultiplicationSlots();
+      }
+
+      function renderLeadingMultiplicationProblem() {
+        const { top, bottom } = longMultiplicationProblem;
+        leadingTopTens.textContent = String(top)[0];
+        leadingTopOnes.textContent = String(top)[1];
+        leadingBottom.textContent = String(bottom);
+        leadingMultiplicationProblemLine.scrollTop = 0;
+        resetLeadingMultiplicationEntry();
+      }
+
       function createSubtractionDeck() {
         const used = new Set();
         const integerProblems = [2, 2].map((borrowCount) => {
@@ -9363,6 +9491,7 @@
       }
 
       function isTimedProblemApp() {
+        if (selectedApp === "leadingMultiplication") return true;
         if (selectedApp === "powers") return true;
         if (selectedApp === "mentalDivision") return true;
         if (selectedApp === "area") return true;
@@ -9370,6 +9499,7 @@
       }
 
       function currentTimedIndex() {
+        if (selectedApp === "leadingMultiplication") return longMultiplicationIndex;
         if (selectedApp === "powers") return powersIndex;
         if (selectedApp === "mentalDivision") return divisionIndex;
         if (selectedApp === "area") return areaIndex;
@@ -9391,6 +9521,7 @@
       }
 
       function currentTimedLength() {
+        if (selectedApp === "leadingMultiplication") return longMultiplicationDeck.length || LEADING_MULTIPLICATION_TARGET;
         if (selectedApp === "triangleRatio") return fishingDeck.length || TRIANGLE_RATIO_TARGET;
         if (selectedApp === "proportion") return fishingDeck.length || PROPORTION_TARGET;
         if (selectedApp === "powers") return powersDeck.length || POWERS_TARGET;
@@ -9419,6 +9550,7 @@
       }
 
       function currentTimedAnswer() {
+        if (selectedApp === "leadingMultiplication") return longMultiplicationAnswer();
         if (selectedApp === "powers") return powersAnswer();
         if (selectedApp === "mentalDivision") return divisionProblem ? divisionProblem.quotient : 0;
         if (selectedApp === "area") return areaProblem ? areaProblem.answer.n / areaProblem.answer.d : 0;
@@ -9478,6 +9610,7 @@
       }
 
       function activeSlotOrder() {
+        if (selectedApp === "leadingMultiplication") return leadingMultiplicationSlots();
         if (selectedApp === "powers") return visibleDigitSlots(POWERS_SLOTS, currentTimedAnswer());
         if (selectedApp === "mentalDivision") return MENTAL_DIVISION_SLOTS;
         if (selectedApp === "area") return [];
@@ -9527,6 +9660,7 @@
       }
 
       function expected(slot) {
+        if (selectedApp === "leadingMultiplication") return leadingMultiplicationExpected(slot);
         if (selectedApp === "powers") return String(currentTimedAnswer())[activeSlotOrder().indexOf(slot)] || "";
         if (selectedApp === "mentalDivision") return String(divisionProblem?.quotient || "")[MENTAL_DIVISION_SLOTS.indexOf(slot)] || "";
         if (selectedApp === "multiplication") {
@@ -9665,6 +9799,7 @@
       }
 
       function bestKeyForApp(app = currentRecordApp()) {
+        if (app === "leadingMultiplication") return LEADING_MULTIPLICATION_BEST_KEY;
         if (app === "powersNegative") return POWERS_NEGATIVE_BEST_KEY;
         if (app === "powers") return POWERS_BEST_KEY;
         if (app === "factors") return FACTORS_BEST_KEY;
@@ -9972,6 +10107,7 @@
 
       function setActive(slot) {
         if (isAnswerLocked || isFinished) return;
+        if (selectedApp === "leadingMultiplication" && !activeSlotOrder().includes(slot)) return;
         if (selectedApp === "fractionAddSubtract" && !activeSlotOrder().includes(slot)) return;
         activeSlot = slot;
         if (selectedApp === "speed") speedActiveField = slot;
@@ -9980,7 +10116,7 @@
           input.blur();
         });
         if (selectedApp === "speed") renderSpeedEntry();
-        if (selectedApp === "fractionCalculation" || selectedApp === "fractionAddSubtract") inputs[slot]?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+        if (selectedApp === "fractionCalculation" || selectedApp === "fractionAddSubtract" || selectedApp === "leadingMultiplication") inputs[slot]?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
       }
 
       function nextSlot(slot) {
@@ -10564,6 +10700,7 @@
 
       function setSlotValue(slot, rawValue) {
         if (isAnswerLocked || isFinished) return;
+        if (selectedApp === "leadingMultiplication" && !activeSlotOrder().includes(slot)) return;
         if (selectedApp === "fractionAddSubtract" && !activeSlotOrder().includes(slot)) return;
         const digits = rawValue.replace(/\D/g, "");
         const digitLimit = expected(slot).length;
@@ -10636,6 +10773,7 @@
           return;
         }
         if (selectedApp === "fractionCalculation") resetFractionCalculationEntry();
+        if (selectedApp === "leadingMultiplication") resetLeadingMultiplicationEntry();
         if (selectedApp === "fractionAddSubtract") resetFractionAddSubtractEntry();
         if (resetModeLock && selectedApp === "fraction") setModeLocked(false);
         setLocked(false);
@@ -10651,6 +10789,7 @@
       }
 
       const menuButtons = {
+        leadingMultiplication: chooseLeadingMultiplication,
         powers: choosePowers,
         area: chooseArea,
         mentalDivision: chooseMentalDivision,
@@ -11291,6 +11430,17 @@
         const correctDecimal = !needsDecimalPoint || selectedDoubleDecimalPosition === expectedDoubleDecimalPosition();
         const correct = correctDigits && correctDecimal;
 
+        if (selectedApp === "leadingMultiplication" && leadingMultiplicationStage !== "answer") {
+          if (!correct) {
+            showWrongConfirmation(answerSignature(), clearIncorrectAnswers);
+            return;
+          }
+          leadingMultiplicationStage = leadingMultiplicationStage === "tens" ? "ones" : "answer";
+          updateLeadingMultiplicationSlots();
+          setActive(activeSlotOrder().find(slot => getAnswerValue(slot) !== expected(slot)));
+          return;
+        }
+
         if (selectedApp === "fractionCalculation" && (fractionCalculationStage === "improper" || fractionCalculationStage === "work"
           || (fractionCalculationStage === "answer" && fractionCalculationNeedsReduction()))) {
           if (!correct) {
@@ -11481,7 +11631,7 @@
           });
           return;
         }
-        if (selectedApp === "longMultiplication") {
+        if (selectedApp === "longMultiplication" || selectedApp === "leadingMultiplication") {
           mistakes.push({
             problem: `${longMultiplicationProblem.top}×${longMultiplicationProblem.bottom}`,
             answer: String(longMultiplicationAnswer()),
@@ -11680,7 +11830,7 @@
             return;
           }
           improperFractionProblem = improperFractionDeck[improperFractionIndex];
-        } else if (selectedApp === "longMultiplication") {
+        } else if (selectedApp === "longMultiplication" || selectedApp === "leadingMultiplication") {
           if (keepChallenge) longMultiplicationIndex += 1;
           if (longMultiplicationIndex >= longMultiplicationDeck.length) {
             finalTime = elapsedTime();
@@ -11926,7 +12076,7 @@
           basicDivisionCover.hidden = false;
         } else if (selectedApp === "improperFraction") {
           improperFractionCover.hidden = false;
-        } else if (selectedApp === "longMultiplication") {
+        } else if (selectedApp === "longMultiplication" || selectedApp === "leadingMultiplication") {
           longMultiplicationCover.hidden = false;
         } else if (selectedApp === "subtraction") {
           subtractionCover.hidden = false;
@@ -12072,7 +12222,7 @@
       }
 
       function startLongMultiplicationChallenge() {
-        selectedApp = "longMultiplication";
+        selectedApp = selectedApp === "leadingMultiplication" ? "leadingMultiplication" : "longMultiplication";
         hasStarted = true;
         challengeView.classList.remove("divisionMode");
         appMenu.hidden = true;
@@ -12086,7 +12236,7 @@
         challengeView.hidden = false;
         gameArea.hidden = false;
         finishPanel.hidden = true;
-        longMultiplicationDeck = createLongMultiplicationDeck();
+        longMultiplicationDeck = selectedApp === "leadingMultiplication" ? createLeadingMultiplicationDeck() : createLongMultiplicationDeck();
         longMultiplicationIndex = 0;
         longMultiplicationProblem = longMultiplicationDeck[0];
         resetChallenge();
@@ -12463,8 +12613,13 @@
         resetInputs(true);
       }
 
-      function showLongMultiplicationCover() {
-        selectedApp = "longMultiplication";
+      function showLeadingMultiplicationCover() {
+        showLongMultiplicationCover("leadingMultiplication");
+      }
+
+      function showLongMultiplicationCover(app = "longMultiplication") {
+        selectedApp = app === "leadingMultiplication" ? "leadingMultiplication" : "longMultiplication";
+        longMultiplicationCoverTitle.textContent = APP_LABELS[selectedApp];
         challengeView.classList.remove("divisionMode");
         appMenu.hidden = true;
         cover.hidden = true;
@@ -12808,6 +12963,7 @@
       }
 
       function renderProblem() {
+        leadingMultiplicationProblemLine.hidden = selectedApp !== "leadingMultiplication";
         powersProblemLine.hidden = selectedApp !== "powers";
         mentalDivisionProblemLine.hidden = selectedApp !== "mentalDivision";
         areaProblemLine.hidden = selectedApp !== "area";
@@ -12855,6 +13011,8 @@
         } else if (selectedApp === "improperFraction") {
           improperMixedQuestion.innerHTML = `<span>${improperFractionProblem.whole}</span>${fraction(improperFractionProblem.rest, improperFractionProblem.denominator)}`;
           improperAnswerDenominator.textContent = improperFractionProblem.denominator;
+        } else if (selectedApp === "leadingMultiplication") {
+          renderLeadingMultiplicationProblem();
         } else if (selectedApp === "longMultiplication") {
           longMultiplicationTop.textContent = longMultiplicationProblem.top;
           longMultiplicationBottom.textContent = longMultiplicationProblem.bottom;
@@ -13263,6 +13421,7 @@
       chooseFraction.addEventListener("click", showFractionCover);
       chooseImproperFraction.addEventListener("click", showImproperFractionCover);
       chooseLongMultiplication.addEventListener("click", showLongMultiplicationCover);
+      chooseLeadingMultiplication.addEventListener("click", showLeadingMultiplicationCover);
       chooseSubtraction.addEventListener("click", showSubtractionCover);
       chooseDoubleMultiplication.addEventListener("click", showDoubleMultiplicationCover);
       chooseDivision.addEventListener("click", showDivisionCover);
