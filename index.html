@@ -2675,6 +2675,13 @@
       .reaction.reissue .big-cross { font-size: 0; }
       .reaction.reissue .big-cross::before { content: "\2716"; font-size: 120px; }
       .reaction.reissue .correctAnswer { font-size: 48px; }
+      .reaction.restartAttempt {
+        place-items: center; padding: 0;
+        background: rgba(255, 255, 255, 0.88); pointer-events: auto;
+      }
+      .reaction.restartAttempt .big-cross {
+        font-size: min(300px, 72vw); padding: 0; background: transparent;
+      }
       .correctAnswer { margin: 0; color: var(--coral); font-size: clamp(1.7rem, 6vw, 3.2rem); font-weight: 900; }
 
       .finishPanel {
@@ -10697,8 +10704,39 @@
         }, DOUBLE_MULTIPLICATION_WRONG_IDLE_MS);
       }
 
+      function restartAttemptAfterWrongDigit() {
+        const app = selectedApp;
+        if (app !== "subtraction" && app !== "mentalDivision") return;
+        const deck = app === "subtraction" ? subtractionDeck : divisionDeck;
+        const savePlay = shouldSaveCurrentPlay;
+        clearDivisionWrongTimer();
+        finalTime = elapsedTime();
+        isFinished = true;
+        setLocked(true);
+        updateProgress();
+        showReaction(false, false);
+        reaction.classList.add("restartAttempt");
+        schedule(() => {
+          if (selectedApp !== app || !isFinished || deck !== (app === "subtraction" ? subtractionDeck : divisionDeck)) return;
+          hideReaction();
+          if (app === "subtraction") {
+            subtractionIndex = 0;
+            subtractionProblem = deck[0];
+          } else {
+            divisionIndex = 0;
+            divisionProblem = deck[0];
+          }
+          resetChallenge();
+          shouldSaveCurrentPlay = savePlay;
+          updateSkipRecordButton();
+          renderProblem();
+          resetInputs(true);
+        }, 2000);
+      }
+
       function setSlotValue(slot, rawValue) {
         if (isAnswerLocked || isFinished) return;
+        if ((selectedApp === "subtraction" || selectedApp === "mentalDivision") && !activeSlotOrder().includes(slot)) return;
         if (selectedApp === "leadingMultiplication" && !activeSlotOrder().includes(slot)) return;
         if (selectedApp === "fractionAddSubtract" && !activeSlotOrder().includes(slot)) return;
         const digits = rawValue.replace(/\D/g, "");
@@ -10706,6 +10744,11 @@
         const value = selectedApp === "division" && digits.length > digitLimit
           ? digits.slice(-digitLimit)
           : digits.slice(0, digitLimit);
+        if ((selectedApp === "subtraction" || selectedApp === "mentalDivision") && value && value !== expected(slot)) {
+          setAnswerValue(slot, value);
+          restartAttemptAfterWrongDigit();
+          return;
+        }
         if (digitLimit > 1 && !expected(slot).startsWith(value)) {
           showWrongConfirmation(`${selectedApp}:${slot}:${value}`, () => setActive(slot));
           return;
@@ -11355,6 +11398,7 @@
       }
 
       function hideReaction() {
+        reaction.classList.remove("restartAttempt");
         reaction.classList.remove("reissue");
         reaction.classList.remove("show");
         reaction.classList.remove("wrong");
