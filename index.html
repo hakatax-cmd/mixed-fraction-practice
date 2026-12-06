@@ -2949,6 +2949,22 @@
         #challengeView.divisionMode .feedback { grid-column: 1; }
       }
 
+      html.windowsKeyboard:not(.app-loading) .appShell { visibility: visible; }
+      html.windowsKeyboard body::before { display: none; }
+      html.windowsKeyboard .appShell .practiceCard { width: 100%; height: 100%; }
+      html.windowsKeyboard #keypad { display: none; }
+      html.windowsKeyboard #gameArea,
+      html.windowsKeyboard #challengeView.divisionMode #gameArea {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) clamp(24px, 3vmin, 34px);
+      }
+      html.windowsKeyboard #gameArea.secondChanceWarningVisible,
+      html.windowsKeyboard #challengeView.divisionMode #gameArea.secondChanceWarningVisible {
+        grid-template-rows: minmax(0, 1fr) clamp(84px, 11vmin, 116px);
+      }
+      html.windowsKeyboard #challengeView.divisionMode .divisionProblemLine { grid-row: 1; }
+      html.windowsKeyboard #challengeView.divisionMode .feedback { grid-column: 1; }
+
       @supports (height: 100svh) {
         body {
           height: 100svh;
@@ -11009,6 +11025,11 @@
         return /^Win/.test(platform) || window.matchMedia("(min-width: 700px) and (min-height: 601px) and (any-pointer: coarse) and (orientation: landscape)").matches;
       }
 
+      function configureWindowsKeyboardLayout() {
+        const platform = window.navigator?.userAgentData?.platform || window.navigator?.platform || "";
+        document.documentElement.classList.toggle("windowsKeyboard", /^Win/.test(platform));
+      }
+
       function setMenuKeyboardTile(tile) {
         if (menuKeyboardTile) delete menuKeyboardTile.dataset.keyboardSelected;
         menuKeyboardTile = tile || null;
@@ -13559,9 +13580,11 @@
         if (selectedApp === "proportion" && !challengeView.hidden) renderProportionDiagram();
       });
       window.setInterval(updateProgress, 100);
+      configureWindowsKeyboardLayout();
       showCoverScreen();
       revealApp();
       window.addEventListener("pageshow", () => {
+        configureWindowsKeyboardLayout();
         showCoverScreen();
         revealApp();
       });
