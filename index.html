@@ -3203,12 +3203,9 @@
         --cool: #1c2b39;
         --cool-ink: #b9dafa;
         --rose: #352322;
-        --hint: #39321b;
+        --hint: #000000;
         --highlight: #3c351b;
         --error: #3d2423;
-        --action: #255dc5;
-        --blocked-line: #191919;
-        --blocked-bg: #0c0c0c;
         --blocked-border: #393939;
         --reaction: rgba(15, 17, 19, 0.9);
         --reaction-soft: rgba(15, 17, 19, 0.78);
@@ -3222,11 +3219,20 @@
         box-shadow: none;
       }
       html[data-theme="dark"] #appMenu .menuSlot:not(.hasTile) { border-color: #343434; }
-      html[data-theme="dark"] :is(.answerBox, .keypad, .pinPad) { --cool: var(--surface); }
+      /* Keep every key black, even during the input pulse and mode-specific disabled states. */
+      html[data-theme="dark"] button { background: var(--surface) !important; }
+      html[data-theme="dark"] :is(.modeSwitch, .ratioKnownValue, .keyboardGuide kbd) { background: var(--surface); }
       html[data-theme="dark"] :is(.keyboardGuide, .keyboardGuide kbd) { border-color: var(--line); }
-      html[data-theme="dark"] :is(.startButton, .restartButton, .modeSwitch button.active) { background: var(--action); }
-      html[data-theme="dark"] .keypad .toolButton.confirming,
-      html[data-theme="dark"] .nextMistakeButton { color: #161719; }
+      html[data-theme="dark"] :is(.startButton, .restartButton, .backToMenuButton, .nextMistakeButton,
+        .pinCancelButton, .recordsCloseButton) {
+        box-shadow: inset 0 0 0 2px var(--line);
+      }
+      html[data-theme="dark"] .modeSwitch button.active { box-shadow: inset 0 0 0 2px rgb(var(--input-rgb)); }
+      html[data-theme="dark"] .recordMenuButton { border-color: var(--line); }
+      html[data-theme="dark"] :is(.skipRecordButton.active, .keypad .toolButton.confirming, .nextMistakeButton) {
+        color: var(--coral);
+        border-color: currentColor;
+      }
       html[data-theme="dark"] .dailyCompleteSeal,
       html[data-theme="dark"] #appMenu .menuButton[data-completed-today="true"]::before { color: var(--coral); }
       html[data-theme="dark"] .areaDiagram .areaShape { fill: #1c332b; stroke: #97d9bd; }
