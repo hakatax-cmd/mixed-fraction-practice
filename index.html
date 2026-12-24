@@ -2233,6 +2233,12 @@
         font-size: clamp(1.05rem, 3vmin, 1.65rem);
       }
 
+      .divisionMode .feedback.confirming:not(.delayedWrongWarning) {
+        display: grid;
+        place-items: center;
+        line-height: 1;
+      }
+
       .feedback.secondChanceWarning,
       .feedback.delayedWrongWarning {
         display: grid;
@@ -6655,11 +6661,12 @@
             steps = [row([number("surface", item.surface), operator("divide", "÷"), "(", number("sum", sum), "÷ 2 )"], false),
               row([String(item.surface), "÷", number("halfSum", sum / 2)]), result(measures.height, "cm")];
           } else {
-            const divideHeightFirst = item.surface % item.height === 0;
+            // With an odd height, the integer area guarantees an even sum of bases.
+            const cancelTwo = item.height % 2 === 0;
             steps = [row([{ type: "fraction", numerator: `x + ${item.base}`, denominator: "2" }, `× ${item.height} = ${item.surface}`], false),
-              divideHeightFirst
-                ? row([{ type: "fraction", numerator: `x + ${item.base}`, denominator: "2" }, "=", number("halfSum", item.surface / item.height)], false)
-                : row([`(x + ${item.base}) × ${item.height} =`, number("doubleArea", item.surface * 2)], false),
+              cancelTwo
+                ? row([`(x + ${item.base}) ×`, number("halfHeight", item.height / 2), `= ${item.surface}`], false)
+                : row([{ type: "fraction", numerator: `x + ${item.base}`, denominator: "2" }, "=", number("halfSum", item.surface / item.height)], false),
               row([`x + ${item.base} =`, number("sum", sum)], false),
               row(["x =", number("answer", item.top), "cm"], false)];
           }
@@ -10817,13 +10824,13 @@
         return true;
       }
 
-      function showWrongConfirmation(signature, cleanup = clearIncorrectAnswers, errors = null) {
+      function showWrongConfirmation(signature, cleanup = clearIncorrectAnswers, errors = null, notice = null) {
         if (errors && tryReissue(errors)) return;
         pendingWrongSignature = signature;
         if (confirmationTimer) clearTimeout(confirmationTimer);
         clearDivisionWrongTimer();
         setLocked(true);
-        feedback.textContent = "\u672c\u5f53\u306b\u305d\u308c\u3067\u3044\u3044\uff1f";
+        feedback.textContent = notice?.message ?? "\u672c\u5f53\u306b\u305d\u308c\u3067\u3044\u3044\uff1f";
         feedback.classList.add("confirming");
         confirmationTimer = window.setTimeout(() => {
           confirmationTimer = null;
@@ -10832,7 +10839,7 @@
           clearConfirmationMessage();
           cleanup();
           watchDelayedWrongAnswer();
-        }, WRONG_CONFIRM_MS);
+        }, notice?.duration ?? WRONG_CONFIRM_MS);
       }
 
       function showSecondChanceWarning() {
@@ -10982,6 +10989,18 @@
         }, 2000);
       }
 
+      function divisionRemainderTooLarge(slot) {
+        // The ones column of the second dividend is brought down, not part of the remainder.
+        const pairs = [
+          ["divisionC2Hundreds", "divisionC2Tens"],
+          ["divisionRemainderTens", "divisionRemainderOnes"],
+        ];
+        const pair = pairs.find(digits => digits.includes(slot));
+        if (!pair) return false;
+        const digits = pair.map(getAnswerValue);
+        return digits.every(Boolean) && Number(digits.join("")) > divisionProblem.divisor;
+      }
+
       function setSlotValue(slot, rawValue) {
         if (isAnswerLocked || isFinished) return;
         if ((selectedApp === "subtraction" || selectedApp === "mentalDivision") && !activeSlotOrder().includes(slot)) return;
@@ -11004,6 +11023,12 @@
         if (value && selectedApp === "fraction") setModeLocked(true);
         setAnswerValue(slot, value);
         if (value === expected(slot)) inputs[slot].classList.remove("correction");
+        if (selectedApp === "division" && divisionRemainderTooLarge(slot)) {
+          showWrongConfirmation(answerSignature(), clearIncorrectAnswers, null, {
+            message: "余りが割る数よりでかい！", duration: 1500,
+          });
+          return;
+        }
         if (selectedApp === "grouping" && value.length >= expected(slot).length && value !== expected(slot)) {
           showWrongConfirmation(answerSignature(), () => clearSlotAnswer(slot));
           return;
