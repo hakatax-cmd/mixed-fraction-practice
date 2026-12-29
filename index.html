@@ -1226,6 +1226,7 @@
       #chooseFactors { background: var(--cool); }
       #chooseProportion { background: var(--mint); }
       #chooseTriangleRatio { background: var(--mint); }
+      #fishingCoverTitle.shapeRatioTitle { white-space: pre-line; font-size: 36px; }
       #challengeView.proportionMode #fishingProblemLine { padding: 14px 8px; gap: 14px; font-size: 32px; }
       .proportionMode .fishingFact:empty { display: none; }
       .proportionMode .fishingFact { font-size: 16px; }
@@ -1250,6 +1251,7 @@
         .proportionMode .fishingInput { font-size: 32px; }
       }
       @media (min-width: 700px) and (min-height: 700px) {
+        #fishingCoverTitle.shapeRatioTitle { font-size: 58px; }
         #challengeView.proportionMode #fishingProblemLine { padding: 22px 12px; font-size: 44px; gap: 20px; }
         .proportionMode .fishingQuestion { font-size: 28px; }
         .proportionMode .fishingFact { font-size: 20px; }
@@ -3304,7 +3306,7 @@
                   <button class="menuButton" id="chooseArea" type="button">長方形・三角形<br />台形の面積</button>
                   <button class="menuButton" id="chooseFactors" type="button">約数・倍数</button>
                   <button class="menuButton" id="chooseProportion" type="button">比</button>
-                  <button class="menuButton" id="chooseTriangleRatio" type="button">三角形の<br />面積と比</button>
+                  <button class="menuButton" id="chooseTriangleRatio" type="button">三角形・台形の<br />面積と比</button>
                   <button class="menuButton" id="chooseMentalDivision" type="button">4桁÷1桁の<br />暗算</button>
                   <button class="menuButton" id="chooseLeadingMultiplication" type="button">新・二桁×一桁</button>
                   <button class="menuButton" id="choosePowers" type="button">乗数</button>
@@ -4506,7 +4508,7 @@
         area: "長方形・三角形・台形の面積",
         factors: "約数・倍数",
         proportion: "比",
-        triangleRatio: "三角形の面積と比",
+        triangleRatio: "三角形・台形の面積と比",
         preschool: "\u304a\u524d\u306f\u5e74\u5c11\u306a\u306e\u304b\u3088\u3002",
         equation: "\u4e00\u5143\u4e00\u6b21\u65b9\u7a0b\u5f0f",
         simultaneous: "\u4e8c\u5143\u4e00\u6b21\u65b9\u7a0b\u5f0f",
@@ -5898,57 +5900,96 @@
         const input = (field, value) => ({ type: "input", field, value: String(value) });
         const units = shuffle([2, 3, 4, 5, 6, 7, 8, 9, randomInt(2, 9)]);
         const used = new Set();
-        return ["wholeToPart", "partToOther", "partToWhole"].flatMap(kind => {
+        const kinds = ["wholeToPart", "partToOther", "partToWhole"];
+        const fiveAt = kinds.map(() => randomInt(0, 2));
+        const edges = ["bottom", ...shuffle(["left", "right"])];
+        const shift = randomInt(1, 2);
+
+        function question(kindIndex, shapeIndex, edge) {
+          const kind = kinds[kindIndex];
+          const shape = ["acute", "obtuse", "trapezoid"][shapeIndex];
+          const trapezoid = shape === "trapezoid";
           const usesWhole = kind !== "partToOther";
-          const pool = ratios.filter(([a, b]) => usesWhole ? a + b <= 9 : a + b > 9);
-          const fiveIndex = randomInt(0, 2);
-          const firstSide = randomInt(0, 1);
-          const edges = kind === "wholeToPart" ? ["bottom", ...shuffle(["left", "right"])] : shuffle(["bottom", "left", "right"]);
-          return edges.map((edge, index) => {
-            const choices = pool.filter(ratio => {
-              const hasFive = ratio.includes(5) || (usesWhole && ratio[0] + ratio[1] === 5);
-              return !used.has(ratio) && hasFive === (index === fiveIndex);
-            });
-            const ratio = choices[randomInt(0, choices.length - 1)];
-            used.add(ratio);
-            const parts = randomInt(0, 1) ? [...ratio].reverse() : ratio;
-            const unit = units.pop();
-            // Use the larger part in 1:n questions so neither calculation uses 1.
-            const side = parts.includes(1) ? 1 - parts.indexOf(1) : (firstSide + index) % 2;
-            const counts = [...parts, parts[0] + parts[1]];
-            const knownIndex = kind === "wholeToPart" ? 2 : side;
-            const targetIndex = kind === "partToWhole" ? 2 : kind === "partToOther" ? 1 - side : side;
-            const knownArea = counts[knownIndex] * unit;
-            const targetArea = counts[targetIndex] * unit;
-            const fraction = { type: "fraction", numerator: input("ratioNumerator", counts[targetIndex]),
-              denominator: input("ratioDenominator", counts[knownIndex]) };
-            const steps = [[String(knownArea), "×", fraction, "=", input("areaAnswer", targetArea), "cm²"]];
-            return { kind, edge, parts, unit, knownIndex, targetIndex, knownArea, targetArea, fact: "",
-              text: targetIndex === 2 ? "三角形全体の面積を求めよ。" : "青い三角形の面積を求めよ。",
-              steps, fields: steps[0].flatMap(part => fishingPartInputs(part).map(item => item.field)),
-              answerText: `${targetArea} cm²`,
-            };
+          const choices = ratios.filter(ratio => {
+            const [a, b] = ratio;
+            const hasFive = a === 5 || b === 5 || a + b === 5;
+            if (trapezoid && (a === 1 || a > .8 * b)) return false;
+            return !used.has(ratio) && (a + b <= 9) === usesWhole && hasFive === (fiveAt[kindIndex] === shapeIndex);
           });
-        });
+          const ratio = choices[randomInt(0, choices.length - 1)];
+          used.add(ratio);
+          const parts = !trapezoid && randomInt(0, 1) ? [...ratio].reverse() : ratio;
+          const unit = units.pop();
+          let side = randomInt(0, 1);
+          if (trapezoid && kind === "partToOther") side = 0;
+          // Keep the given area out of the thin outer tip of an obtuse triangle.
+          if (shape === "obtuse" && kind !== "wholeToPart") side = edge === "left" ? 1 : 0;
+          const narrowLabel = !trapezoid && kind !== "wholeToPart" && parts[side] * 2 < parts[1 - side];
+          if (parts[side] === 1 || narrowLabel) parts.reverse();
+          const counts = [...parts, parts[0] + parts[1]];
+          const knownIndex = kind === "wholeToPart" ? 2 : side;
+          const targetIndex = kind === "partToWhole" ? 2 : kind === "partToOther" ? 1 - side : side;
+          const knownArea = counts[knownIndex] * unit;
+          const targetArea = counts[targetIndex] * unit;
+          const fraction = { type: "fraction", numerator: input("ratioNumerator", counts[targetIndex]),
+            denominator: input("ratioDenominator", counts[knownIndex]) };
+          const steps = [[String(knownArea), "×", fraction, "=", input("areaAnswer", targetArea), "cm²"]];
+          const shapeName = trapezoid ? "台形" : "三角形";
+          return { kind, shape, edge, parts, unit, knownIndex, targetIndex, knownArea, targetArea, fact: "",
+            text: targetIndex === 2 ? shapeName + "全体の面積を求めよ。" : "青い三角形の面積を求めよ。",
+            steps, fields: steps[0].flatMap(part => fishingPartInputs(part).map(item => item.field)),
+            answerText: targetArea + " cm²",
+          };
+        }
+
+        // Reserve the narrower pool of upper/lower base ratios before drawing triangles.
+        const trapezoids = [1, 2, 0].map(index => question(index, 2, "bases"));
+        const triangles = kinds.flatMap((_, index) => [
+          question(index, 0, edges[index]),
+          question(index, 1, edges[(index + shift) % 3]),
+        ]);
+        return [...triangles, ...trapezoids];
+      }
+
+      function areaRatioGeometry(item) {
+        const [first, second] = item.parts;
+        if (item.shape === "trapezoid") {
+          const halfTop = 140 * first / second;
+          const y = item.knownIndex === 2 ? 69 : 49;
+          const a = [180 - halfTop, y], b = [180 + halfTop, y], c = [320, 190], d = [40, 190];
+          return {
+            outline: [a, b, c, d], divider: [a, c],
+            pieces: [[a, b, c], [d, c, a]],
+            measures: [[a, b, c], [d, c, a]],
+            heights: [[a, b, c], [d, c, a]],
+            description: `上底と下底の比が${first}対${second}の台形。対角線で２つに分ける`,
+            names: ["上側", "下側", "全体"],
+          };
+        }
+        const obtuse = item.shape === "obtuse";
+        const [a, b, c] = obtuse
+          ? { bottom: [[105, 190], [42, 42], [326, 190]],
+              left: [[48, 200], [104, 65], [315, 116]],
+              right: [[45, 116], [256, 65], [312, 200]] }[item.edge]
+          : [[46, 190], [item.edge === "bottom" ? (first < second ? 222 : 138) : 162, 45], [310, 190]];
+        const [start, end, vertex, edgeName, firstName, secondName] = item.edge === "left"
+          ? [a, b, c, "左の辺", "下側", "上側"] : item.edge === "right"
+          ? [b, c, a, "右の辺", "上側", "下側"] : [a, c, b, "下の辺", "左側", "右側"];
+        const split = start.map((value, i) => value + (end[i] - value) * first / (first + second));
+        const pieces = [[start, split, vertex], [split, end, vertex]];
+        return {
+          outline: [a, b, c], divider: [vertex, split], pieces, measures: pieces,
+          heights: [[start, end, vertex]],
+          description: `${edgeName}を${first}対${second}に分けた${obtuse ? "鈍角" : "鋭角"}三角形`,
+          names: [firstName, secondName, "全体"],
+        };
       }
 
       function renderTriangleRatioDiagram() {
         const item = fishingProblem;
         if (!item) return;
-        const a = [46, 190], b = [153, 39], c = [312, 190];
-        const [start, end, vertex] = item.edge === "left" ? [a, b, c]
-          : item.edge === "right" ? [b, c, a] : [a, c, b];
+        const { outline, divider, pieces, measures, heights, description, names } = areaRatioGeometry(item);
         const distance = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
-        const between = (p, q, fraction) => p.map((value, i) => value + (q[i] - value) * fraction);
-        const [first, second] = item.parts;
-        const split = between(start, end, first / (first + second));
-        const pieces = [[start, split, vertex], [split, end, vertex]];
-        const length = distance(start, end);
-        const normal = [(start[1] - end[1]) / length, (end[0] - start[0]) / length];
-        if (normal[0] * (vertex[0] - start[0]) + normal[1] * (vertex[1] - start[1]) > 0) {
-          normal[0] *= -1; normal[1] *= -1;
-        }
-        const offset = (point, amount) => point.map((value, i) => value + normal[i] * amount);
         const polygon = points => points.map(point => point.join(",")).join(" ");
         const path = (p, q) => `M${p.join(",")} L${q.join(",")}`;
         const text = (point, value, className = "", size = 0) =>
@@ -5958,12 +5999,48 @@
             : index === item.knownIndex ? "#e8f4ef" : "#f2f5f7";
           return `<polygon points="${polygon(points)}" fill="${fill}"/>`;
         }).join("");
+
+        // Project onto the infinite base line, not just the segment between the endpoints.
+        function baseFrame([p, q, vertex]) {
+          const length = distance(p, q);
+          const along = p.map((v, i) => (q[i] - v) / length);
+          const projection = along.reduce((sum, v, i) => sum + v * (vertex[i] - p[i]), 0);
+          const foot = p.map((v, i) => v + projection * along[i]);
+          const height = distance(foot, vertex);
+          const outward = foot.map((v, i) => (v - vertex[i]) / height);
+          const offset = (point, amount) => point.map((v, i) => v + outward[i] * amount);
+          return { length, along, projection, foot, offset };
+        }
+        const dimensions = measures.map((base, index) => {
+          const [p, q] = base;
+          const { offset } = baseFrame(base);
+          const middle = p.map((v, i) => (v + q[i]) / 2);
+          const ticks = [p, q].map(point => path(offset(point, 7), offset(point, 17))).join(" ");
+          return `<path d="${path(offset(p, 12), offset(q, 12))} ${ticks}" fill="none" stroke="#647784" stroke-width="1.5"/>
+            ${text(offset(middle, 29), item.parts[index])}`;
+        }).join("");
+        const guides = heights.map(base => {
+          const [p, q, vertex] = base;
+          const { length, along, projection, foot, offset } = baseFrame(base);
+          const extension = projection < 0 ? p : projection > length ? q : null;
+          const dir = projection < length / 2 ? 1 : -1;
+          const corner = foot.map((v, i) => v + dir * 10 * along[i]);
+          return `${extension ? `<path class="baseExtension" d="${path(extension, foot)}" stroke="#647784" stroke-width="1.6" stroke-dasharray="4 4"/>` : ""}
+            <path class="ratioAltitude" d="${path(vertex, foot)}" stroke="var(--coral)" stroke-width="2" stroke-dasharray="5 4"/>
+            <polyline class="ratioRightAngle" points="${polygon([corner, offset(corner, -10), offset(foot, -10)])}" fill="none" stroke="var(--coral)" stroke-width="1.8"/>`;
+        }).join("");
         let knownLabel;
         if (item.knownIndex === 2) {
           knownLabel = text([180, 15], `全体 ${item.knownArea} cm²`, "triangleRatioWholeLabel");
         } else {
-          // The incenter keeps the area label inside even the narrower piece.
-          const [p, q, r] = pieces[item.knownIndex];
+          // Put the label in the larger region left by the altitude.
+          const piece = pieces[item.knownIndex];
+          let [p, q, r] = piece;
+          const { foot, projection, length } = baseFrame(piece);
+          if (projection > 0 && projection < length) {
+            if (projection < length / 2) p = foot;
+            else q = foot;
+          }
           const weights = [distance(q, r), distance(p, r), distance(p, q)];
           const perimeter = weights.reduce((sum, value) => sum + value, 0);
           const center = p.map((value, i) => (value * weights[0] + q[i] * weights[1] + r[i] * weights[2]) / perimeter);
@@ -5973,22 +6050,17 @@
           knownLabel = text([center[0], center[1] - unit / 2 - 1], item.knownArea, "triangleRatioAreaLabel", digits)
             + text([center[0], center[1] + digits / 2 + 1], "cm²", "triangleRatioAreaUnit", unit);
         }
-        const ticks = [start, split, end].map(point => path(offset(point, 7), offset(point, 17))).join(" ");
         proportionDiagram.hidden = false;
         proportionDiagram.innerHTML = `<svg viewBox="0 0 360 235" aria-hidden="true">
           ${fills}
-          <polygon points="${polygon([a, b, c])}" fill="none" stroke="#344f61" stroke-width="2.5"/>
-          <path d="${path(vertex, split)}" fill="none" stroke="#344f61" stroke-width="2"/>
-          <path d="${path(offset(start, 12), offset(end, 12))} ${ticks}" fill="none" stroke="#647784" stroke-width="1.5"/>
-          ${text(offset(between(start, split, .5), 29), first)}
-          ${text(offset(between(split, end, .5), 29), second)}
+          <polygon points="${polygon(outline)}" fill="none" stroke="#344f61" stroke-width="2.5"/>
+          <path d="${path(...divider)}" fill="none" stroke="#344f61" stroke-width="2"/>
+          ${dimensions}
+          ${guides}
           ${knownLabel}
         </svg>`;
-        const [edgeName, firstName, secondName] = item.edge === "left" ? ["左の辺", "下側", "上側"]
-          : item.edge === "right" ? ["右の辺", "上側", "下側"] : ["下の辺", "左側", "右側"];
-        const names = [firstName, secondName, "全体"];
         proportionDiagram.setAttribute("role", "img");
-        proportionDiagram.setAttribute("aria-label", `${edgeName}を${first}対${second}に分けた三角形。${names[item.knownIndex]}の面積は${item.knownArea}平方センチメートル。${names[item.targetIndex]}の面積を求める。`);
+        proportionDiagram.setAttribute("aria-label", `${description}。${names[item.knownIndex]}の面積は${item.knownArea}平方センチメートル。${names[item.targetIndex]}の面積を求める。`);
       }
 
       function createFactorsDeck() {
@@ -13148,8 +13220,10 @@
       function showFishingCover(app = "fishing") {
         selectedApp = ["factors", "proportion", "triangleRatio"].includes(app) ? app : "fishing";
         fishingProblem = null;
-        fishingCoverTitle.textContent = APP_LABELS[selectedApp];
-        fishingCoverPrompt.textContent = selectedApp === "triangleRatio" ? "辺の比から面積を求める"
+        const shapeRatio = selectedApp === "triangleRatio";
+        fishingCoverTitle.classList.toggle("shapeRatioTitle", shapeRatio);
+        fishingCoverTitle.textContent = shapeRatio ? APP_LABELS[selectedApp].replace("の", "の\n") : APP_LABELS[selectedApp];
+        fishingCoverPrompt.textContent = selectedApp === "triangleRatio" ? "三角形６問・台形３問"
           : selectedApp === "proportion" ? "比を簡単にする・比の計算"
           : selectedApp === "factors" ? "素因数分解・約数・公約数・公倍数" : "単位と途中式でとくよ";
         fishingCoverGoal.innerHTML = `${selectedApp === "triangleRatio" ? TRIANGLE_RATIO_TARGET
