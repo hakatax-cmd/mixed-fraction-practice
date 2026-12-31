@@ -1241,7 +1241,7 @@
       #challengeView:not(.proportionMode) #proportionDiagram { display: none; }
       #proportionDiagram svg { display: block; width: 100%; height: auto; }
       #proportionDiagram text { fill: var(--ink); font: 700 22px sans-serif; text-anchor: middle; dominant-baseline: middle; }
-      #proportionDiagram .proportionBlank { fill: white; stroke: var(--line); stroke-width: 2; }
+      #proportionDiagram text.mathVariable { font: italic 700 26px "Times New Roman", serif; }
       @media (max-width: 699px) {
         .proportionMode .fishingFact { order: 0; }
         .proportionMode #proportionDiagram { order: 1; width: min(100%, 360px); margin-bottom: 18px; }
@@ -1258,6 +1258,18 @@
         .proportionMode .fishingSteps { gap: 20px; }
         #proportionDiagram { width: min(100%, 420px); }
       }
+      .proportionMode:not(.triangleRatioMode) #proportionDiagram { order: -1; margin: 0; }
+      .proportionMode:not(.triangleRatioMode) .fishingSteps { container-type: inline-size; min-width: 0; }
+      .proportionMode:not(.triangleRatioMode) .fishingStep { font-size: min(1em, 9cqw); gap: 0.14em; }
+      .proportionMode:not(.triangleRatioMode) .fishingInput { font-size: inherit; }
+      .proportionMode:not(.triangleRatioMode) .fishingDigit { width: var(--digit-frame-width); height: var(--digit-frame-height); }
+      .proportionMode:not(.triangleRatioMode) .fishingFraction { grid-template-rows: 1.38em 3px 1.38em; min-width: 1.1em; }
+      .proportionMode:not(.triangleRatioMode) .fishingFraction i { height: 3px; }
+      .proportionMode:not(.triangleRatioMode) .fishingFraction > span { padding: 0 0.08em; }
+      .proportionMode:not(.triangleRatioMode) .fractionCrossSteps { gap: 10px; }
+      .proportionMode:not(.triangleRatioMode) .fractionCrossSteps .fishingStep { font-size: min(0.84em, 8cqw); }
+      .fractionCrossSteps .fishingStep:not(:first-child) { justify-self: start; margin-left: 0.25em; }
+      .fractionCrossSteps .fishingStep > .mathVariable:first-child { margin-left: 1.24em; }
       .triangleRatioMode #proportionDiagram { order: 1; margin-bottom: 8px; }
       .triangleRatioMode .fishingQuestion { order: 2; }
       .triangleRatioMode .fishingSteps { order: 3; }
@@ -3269,7 +3281,6 @@
       html[data-theme="dark"] svg [stroke="#2563eb"] { stroke: var(--blue); }
       html[data-theme="dark"] svg [stroke="#30745d"] { stroke: var(--green); }
       html[data-theme="dark"] svg :is([stroke="#c94735"], [stroke="#cf7777"], [stroke="#e35b43"]) { stroke: var(--coral); }
-      html[data-theme="dark"] #proportionDiagram .proportionBlank { fill: var(--surface); }
     </style>
   </head>
   <body>
@@ -5777,13 +5788,12 @@
         const pool = [];
         for (let first = 2; first <= 9; first += 1) {
           for (let second = 2; second <= 9; second += 1) {
-            if (gcd(first, second) === 1 && Math.max(first, second) / Math.min(first, second) <= 2.5) {
+            if (gcd(first, second) === 1) {
               pool.push([first, second]);
             }
           }
         }
         const used = new Set();
-        const usedRatios = new Set();
         const pick = candidates => {
           const available = candidates.filter(item => !used.has(JSON.stringify(item)));
           const chosen = available[randomInt(0, available.length - 1)];
@@ -5791,103 +5801,196 @@
           return chosen;
         };
         const question = (text, steps, metadata, answerText) => {
-          usedRatios.add(JSON.stringify(metadata.values));
           return { fact: "", text, steps, ...metadata, answerText,
             fields: steps.flatMap(row => row.flatMap(part => fishingPartInputs(part).map(item => item.field))),
           };
         };
-        const simplify = shuffle([5, 6, 7, 8, 9]).slice(0, 4).map(factor => {
+        const basicRatios = shuffle([5, 6, 7, 8, 9]).slice(0, 4).map((factor, index) => {
           const [first, second] = pick(pool);
+          if (index >= 2) {
+            const left = first * factor, right = second * factor;
+            const answer = index === 2 ? right : left;
+            const blank = input("expandedTerm", answer);
+            return question("□にあてはまる数は？", [
+              [`${first}：${second} = `, index === 2 ? String(left) : blank, "：", index === 2 ? blank : String(right)],
+            ], { kind: "expand", values: [first, second, left, right], factor }, String(answer));
+          }
           const values = [first * factor, second * factor, first, second];
           return question("比を簡単にしよう。", [
             [`${values[0]}：${values[1]} = `, input("simpleFirst", first), "：", input("simpleSecond", second)],
-          ], { kind: "simplify", values, factor, diagramFields: { 2: "simpleFirst", 3: "simpleSecond" } }, `${first}：${second}`);
-        });
-        const equivalent = Array.from({ length: 4 }, (_, index) => {
-          const candidates = pool.flatMap(([first, second]) => [2, 3, 4, 5].map(factor => [first, second, factor]));
-          const [first, second, factor] = pick(candidates.filter(([a, b, k]) =>
-            !usedRatios.has(JSON.stringify(index % 2 === 0 ? [a, b, a * k, b * k] : [a * k, b * k, a, b]))));
-          const values = index % 2 === 0 ? [first, second, first * factor, second * factor]
-            : [first * factor, second * factor, first, second];
-          const unknown = index < 2 ? 3 : 2;
-          const parts = values.flatMap((value, position) => [
-            ...(position ? [position === 2 ? "=" : "："] : []),
-            position === unknown ? input("equivalentAnswer", value) : String(value),
-          ]);
-          return question("□にあてはまる数は？", [parts], {
-            kind: "equivalent", values, factor, unknown, diagramFields: { [unknown]: "equivalentAnswer" },
-          }, String(values[unknown]));
+          ], { kind: "simplify", values, factor }, `${first}：${second}`);
         });
         const crossPool = [];
         for (let a = 2; a <= 9; a += 1) {
           for (let b = 2; b <= 9; b += 1) {
             for (let c = 2; c <= 9; c += 1) {
               const d = b * c / a;
-              if (gcd(a, b) > 1 && a !== b && c % a !== 0 && a % c !== 0
-                && Number.isInteger(d) && d >= 2 && d <= 18) {
+              if (gcd(a, b) > 1 && a !== b && b !== c && c % a !== 0 && a % c !== 0
+                && Number.isInteger(d) && d >= 2 && d <= 9) {
                 crossPool.push([a, b, c, d]);
               }
             }
           }
         }
-        const cross = Array.from({ length: 4 }, () => {
-          const [a, b, c, d] = pick(crossPool.filter(values => !usedRatios.has(JSON.stringify(values))));
-          const term = { ...variable, coefficient: a };
+        const fact = "外項の積 ＝ 内項の積";
+        const [a, b, c, d] = pick(crossPool);
+        const term = { ...variable, coefficient: a };
+        const integerCross = question("x にあてはまる数は？", [
+          [`${a}：${b} = ${c}：`, variable],
+          [term, "=", { type: "factorProduct", pairs: [[b, c], [c, b]],
+            left: input("crossFirst", b), right: input("crossSecond", c) }],
+          [term, "=", input("crossProduct", b * c)],
+          [variable, "=", `${b * c} ÷ ${a}`, "=", input("crossAnswer", d)],
+        ], { kind: "cross", values: [a, b, c, d], fact }, String(d));
+
+        const fixed = ({ n, d }) => d === 1 ? String(n) : { type: "staticFraction", numerator: n, denominator: d };
+        const entry = (name, { n, d }) => d === 1 ? input(name, n) : {
+          type: "fraction", denominator: input(name + "Den", d), numerator: input(name + "Num", n),
+        };
+        const fractions = [];
+        for (let d = 2; d <= 7; d += 1) {
+          for (let n = 1; n < d; n += 1) {
+            if (gcd(n, d) === 1) fractions.push({ n, d });
+          }
+        }
+        const integers = Array.from({ length: 8 }, (_, i) => areaFraction(i + 2));
+        // a : b = c : x. Keep b*c reduced and the remaining products within the times table.
+        const fractionCross = [1, 2, 3].map(count => {
+          const candidates = [];
+          for (const b of count === 3 ? fractions : integers) {
+            for (const c of count === 1 ? integers : fractions) {
+              const product = { n: b.n * c.n, d: b.d * c.d };
+              if (b === c || gcd(product.n, product.d) !== 1 || product.d > 36) continue;
+              for (const a of fractions) {
+                if (a.n === 1 || a === b || a === c || product.n % a.n || product.n / a.n > 9) continue;
+                const answer = areaFraction(product.n / a.n * a.d, product.d);
+                if (answer.n === answer.d || answer.d > 9 || (count === 3 && answer.d === 1)) continue;
+                candidates.push([a, b, c, product, answer]);
+              }
+            }
+          }
+          const [a, b, c, product, answer] = candidates[randomInt(0, candidates.length - 1)];
+          const orders = count === 2 ? null : [[b, c], [c, b]].map(([left, right]) => count === 1
+            ? { crossFirst: String(left.n), crossSecond: String(right.n) }
+            : { crossFirstDen: String(left.d), crossFirstNum: String(left.n),
+                crossSecondDen: String(right.d), crossSecondNum: String(right.n) });
           return question("x にあてはまる数は？", [
-            [`${a}：${b} = ${c}：`, variable],
-            [term, "=", { type: "factorProduct", pairs: [[b, c], [c, b]],
-              left: input("crossFirst", b), right: input("crossSecond", c) }],
-            [term, "=", input("crossProduct", b * c)],
-            [variable, "=", `${b * c} ÷ ${a}`, "=", input("crossAnswer", d)],
-          ], { kind: "cross", values: [a, b, c, d], fact: "外々の積 ＝ 内々の積" }, String(d));
+            [fixed(a), "：", fixed(b), "=", fixed(c), "：", variable],
+            [fixed(a), variable, "=", entry("crossFirst", b), "×", entry("crossSecond", c)],
+            [fixed(a), variable, "=", entry("crossProduct", product)],
+            [variable, "=", fixed(product), "÷", fixed(a)],
+            [variable, "=", entry("dividend", product), "×", entry("inverse", { n: a.d, d: a.n }),
+              "=", entry("crossAnswer", answer)],
+          ], { kind: "fractionCross", fact, values: [a, b, c, answer], orders }, areaFractionText(answer));
         });
-        return [...simplify, ...equivalent, ...cross];
+
+        // Use integer multiples of two corresponding sides, keeping both drawings legible.
+        const shapes = [];
+        for (const [i, j] of pool) {
+          if (i > 7 || j > 7 || j / i < 0.8 || j / i > 1.4) continue;
+          for (let small = 2; small <= 6; small += 1) {
+            for (let large = small + 1; large <= 7; large += 1) {
+              if (small / large < 0.55 || small / large > 0.8) continue;
+              const sides = [i * small, j * small, i * large, j * large];
+              if (new Set(sides).size === 4) shapes.push(sides);
+            }
+          }
+        }
+        const similarity = ["enlarge", "shrink", "diagonals", "bases"].map(diagram => {
+          const reverse = diagram === "shrink" || diagram === "bases";
+          const [short, other, long, partner] = pick(shapes.filter(([s, t, u, v]) => {
+            if (diagram === "bases" && t / s > 1.18) return false;
+            return reverse ? String(s).length === String(v).length : String(t).length === String(u).length;
+          }));
+          const [a, b, c, d] = reverse
+            ? [long, partner, short, other] : [short, other, long, partner];
+          const orders = [[b, c], [c, b]].map(([left, right]) => ({
+            sideB: String(left), sideC: String(right),
+          }));
+          return question("x の長さは何 cm？", [
+            [input("sideA", a), "：", input("sideB", b), "=", input("sideC", c), "：", variable],
+            [variable, "=", { type: "staticFraction", numerator: `${b} × ${c}`, denominator: a },
+              "=", input("sideAnswer", d), "cm"],
+          ], { kind: "similarity", diagram, orders, values: [a, b, c, d] }, d + " cm");
+        });
+        return [...basicRatios, integerCross, ...fractionCross, ...similarity];
       }
 
       function renderProportionDiagram() {
         const item = fishingProblem;
-        proportionDiagram.hidden = !item || item.kind === "cross";
+        proportionDiagram.hidden = !item?.diagram;
         if (proportionDiagram.hidden) { proportionDiagram.innerHTML = ""; return; }
         const [a, b, c, d] = item.values;
-        const secondIsLarger = c > a;
-        const big = secondIsLarger ? [c, d] : [a, b];
-        const ratio = big[1] / big[0];
-        const width = Math.min(230, 150 * ratio);
-        const height = width / ratio;
-        const left = 85 + (230 - width) / 2, top = 20;
-        const smallWidth = width * 0.48, smallHeight = height * 0.48;
-        const smallLeft = left + (width - smallWidth) / 2, smallTop = top + (height - smallHeight) / 2;
-        const smallIndices = secondIsLarger ? [0, 1] : [2, 3];
-        const bigIndices = secondIsLarger ? [2, 3] : [0, 1];
-        const label = (index, x, y) => {
-          const field = item.diagramFields[index];
-          const correct = !field || fishingValues[field] === String(item.values[index]);
-          return correct ? `<text x="${x}" y="${y}">${item.values[index]}</text>`
-            : `<rect class="proportionBlank" x="${x - 14}" y="${y - 17}" width="28" height="34"/>`;
+        const hourglass = item.diagram === "diagonals" || item.diagram === "bases";
+        const labels = [];
+        const label = ([x, y], value) => {
+          labels.push(`<text x="${x}" y="${y}"${value === "x" ? ' class="mathVariable"' : ""}>${value}</text>`);
         };
-        const corners = [[0, 0], [1, 0], [1, 1], [0, 1]];
-        const guides = corners.map(([x, y]) => `<path d="M${left + width * x},${top + height * y} L${smallLeft + smallWidth * x},${smallTop + smallHeight * y}"/>`).join("");
-        const phone = typeof matchMedia === "function" && matchMedia("(max-width: 699px)").matches;
-        const viewBox = phone ? `20 0 310 ${height + 75}` : `0 0 350 ${height + 75}`;
-        proportionDiagram.innerHTML = `<svg viewBox="${viewBox}" aria-hidden="true">
-          <rect x="${left}" y="${top}" width="${width}" height="${height}" fill="#edf6ff" stroke="#587a94" stroke-width="2"/>
-          <g fill="none" stroke="#cf7777" stroke-width="1.5" stroke-dasharray="5 5">${guides}</g>
-          <rect x="${smallLeft}" y="${smallTop}" width="${smallWidth}" height="${smallHeight}" fill="white" stroke="#587a94" stroke-width="2"/>
-          <g fill="none" stroke="#8a959d" stroke-width="1.5">
-            <path d="M${left - 10},${top} v${height} m-4,-${height} h8 m-8,${height} h8"/>
-            <path d="M${left},${top + height + 10} h${width} m-${width},-4 v8 m${width},-8 v8"/>
-          </g>
-          ${label(bigIndices[0], left - 40, top + height / 2 + 17)}
-          ${label(bigIndices[1], left + width / 2, top + height + 37)}
-          ${label(smallIndices[0], smallLeft - 23, smallTop + smallHeight / 2 - 12)}
-          ${label(smallIndices[1], smallLeft + smallWidth / 2, smallTop + smallHeight + 23)}
+        const middle = ([x, y], [u, v], dx, dy) => [(x + u) / 2 + dx, (y + v) / 2 + dy];
+        const arc = ([x, y], p, q, radius, color) => {
+          const endpoint = ([u, v]) => {
+            const scale = radius / Math.hypot(u - x, v - y);
+            return [x + (u - x) * scale, y + (v - y) * scale];
+          };
+          const sweep = (p[0] - x) * (q[1] - y) > (p[1] - y) * (q[0] - x) ? 1 : 0;
+          return `<path d="M${endpoint(p)} A${radius} ${radius} 0 0 ${sweep} ${endpoint(q)}" fill="none" stroke="${color}" stroke-width="3"/>`;
+        };
+        const triangle = ([p, q, r], fill) =>
+          `<polygon points="${p} ${q} ${r}" fill="${fill}" stroke="var(--ink)" stroke-width="2.2"/>`
+          + arc(p, q, r, 15, "#ed634c") + arc(q, r, p, 12, "#408df2")
+          + arc(q, r, p, 18, "#408df2") + arc(r, p, q, 14, "#0bab80");
+        let first, second, description, marks = "", height = 220;
+        if (!hourglass) {
+          const enlarge = item.diagram === "enlarge";
+          const [smallSide, smallBase, largeSide, largeBase] = enlarge ? [a, b, c, d] : [d, c, b, a];
+          const scale = Math.min(268 / (smallBase + largeBase), 132 / largeSide);
+          const start = (360 - (smallBase + largeBase) * scale - 40) / 2;
+          const bottom = 16 + Math.sqrt(3) * largeSide * scale / 2;
+          height = bottom + 44;
+          const points = (x, side, base) => [[x, bottom], [x + base * scale, bottom],
+            [x + side * scale / 2, bottom - Math.sqrt(3) * side * scale / 2]];
+          first = points(start, smallSide, smallBase);
+          second = points(start + smallBase * scale + 40, largeSide, largeBase);
+          for (const [points, side, base] of [[first, enlarge ? a : "x", smallBase], [second, largeSide, enlarge ? "x" : largeBase]]) {
+            label(middle(points[0], points[2], -19, -8), side);
+            label(middle(points[0], points[1], 0, 22), base);
+          }
+          description = enlarge ? `左は左辺${a}、底辺${b}。右は左辺${c}、底辺x`
+            : `左は左辺x、底辺${c}。右は左辺${b}、底辺${a}`;
+        } else {
+          // A half turn about the intersection followed by scaling preserves both straight lines.
+          const diagonals = item.diagram === "diagonals";
+          const k = diagonals ? c / a : a / c;
+          const h = diagonals ? 0.8 * Math.min(a, b) : 0.8 * d;
+          const left = diagonals ? Math.sqrt(a * a - h * h) : 0.6 * d;
+          const right = diagonals ? Math.sqrt(b * b - h * h) : c - left;
+          const scale = Math.min(150 / (h * (1 + k)), 270 / (Math.max(left, k * right) + Math.max(right, k * left)));
+          const x = 180 + (Math.max(left, k * right) - Math.max(right, k * left)) * scale / 2;
+          const y = 110 - h * (k - 1) * scale / 2;
+          const points = factor => [[x - left * factor, y - h * factor], [x + right * factor, y - h * factor], [x, y]];
+          first = points(scale);
+          second = points(-scale * k);
+          for (const [p, q] of [first, second]) {
+            const [mx, my] = middle(p, q, 0, 0);
+            marks += `<path d="M${mx - 5} ${my - 6} l8 6 -8 6" stroke="var(--ink)" fill="none" stroke-width="2.5"/>`;
+          }
+          label(middle(first[0], first[2], -22, 8), diagonals ? a : "x");
+          label(middle(second[0], second[2], 22, -8), diagonals ? c : b);
+          if (diagonals) {
+            label(middle(first[1], first[2], 22, 8), b);
+            label(middle(second[1], second[2], -22, -8), "x");
+            description = `上は左辺${a}、右辺${b}。下は右辺${c}、左辺x`;
+          } else {
+            label(middle(first[0], first[1], 0, -19), c);
+            label(middle(second[0], second[1], 0, 19), a);
+            description = `上は底辺${c}、左辺x。下は底辺${a}、右辺${b}`;
+          }
+        }
+        proportionDiagram.innerHTML = `<svg viewBox="0 0 360 ${height}" aria-hidden="true" stroke-linejoin="round">
+          ${triangle(first, "#dcecff")}${triangle(second, "#e8f4ef")}${marks}${labels.join("")}
         </svg>`;
-        const descriptions = item.values.map((value, index) => {
-          const field = item.diagramFields[index];
-          return field && fishingValues[field] !== String(value) ? "空欄" : String(value);
-        });
         proportionDiagram.setAttribute("role", "img");
-        proportionDiagram.setAttribute("aria-label", `縦${descriptions[0]}、横${descriptions[1]}と、縦${descriptions[2]}、横${descriptions[3]}の相似な長方形`);
+        proportionDiagram.setAttribute("aria-label", (hourglass ? "上下の底辺が平行な砂時計型の相似な三角形。" : "相似な三角形。") + description + "。単位はcm。");
       }
 
       function createTriangleRatioDeck() {
@@ -6389,6 +6492,7 @@
         fishingFact.textContent = fishingProblem.fact;
         fishingQuestion.textContent = fishingProblem.text;
         fishingSteps.replaceChildren();
+        fishingSteps.classList.toggle("fractionCrossSteps", fishingProblem.kind === "fractionCross");
         fishingSteps.classList.toggle("fishingConversionSteps", Boolean(fishingProblem.alignedConversion));
         const completedFields = new Set();
         let factorChain = null;
@@ -6430,6 +6534,13 @@
       }
 
       function fishingInputOptions(field) {
+        const orders = fishingProblem?.orders;
+        if (orders?.[0][field] !== undefined) {
+          const names = Object.keys(orders[0]);
+          const earlier = names.slice(0, names.indexOf(field));
+          return orders.filter(order => earlier.every(key => order[key].startsWith(fishingValues[key] || "")))
+            .map(order => order[field]);
+        }
         for (const step of fishingProblem?.steps || []) {
           for (const part of step) {
             if (part.type === "factorProduct") {
@@ -6509,6 +6620,13 @@
           return;
         }
         fishingValues[fishingActiveField] = next;
+        if (fishingProblem.orders?.[0][fishingActiveField] !== undefined) {
+          for (const field of Object.keys(fishingProblem.orders[0])) {
+            if (fishingValues[field] && !fishingInputOptions(field).some(option => option.startsWith(fishingValues[field]))) {
+              fishingValues[field] = "";
+            }
+          }
+        }
         // Changing the first factor may invalidate only the suffix of its partner.
         for (const part of fishingProblem.steps.flat()) {
           if (part.type !== "factorProduct" || part.left.field !== fishingActiveField) continue;
@@ -13224,7 +13342,7 @@
         fishingCoverTitle.classList.toggle("shapeRatioTitle", shapeRatio);
         fishingCoverTitle.textContent = shapeRatio ? APP_LABELS[selectedApp].replace("の", "の\n") : APP_LABELS[selectedApp];
         fishingCoverPrompt.textContent = selectedApp === "triangleRatio" ? "三角形６問・台形３問"
-          : selectedApp === "proportion" ? "比を簡単にする・比の計算"
+          : selectedApp === "proportion" ? "比を簡単にする・比例式・三角形の相似"
           : selectedApp === "factors" ? "素因数分解・約数・公約数・公倍数" : "単位と途中式でとくよ";
         fishingCoverGoal.innerHTML = `${selectedApp === "triangleRatio" ? TRIANGLE_RATIO_TARGET
           : selectedApp === "proportion" ? PROPORTION_TARGET
