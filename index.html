@@ -3165,6 +3165,21 @@
       .areaOverview:has(.measured) { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
       .areaDiagram.measured text { fill: var(--ink); font-size: 21px; text-anchor: middle; dominant-baseline: central; }
       .areaDiagram.measured tspan { font-size: 13px; }
+      .altitudeDiagram .turnTriangle { transform: translate(180px, 110px); }
+      .altitudeDiagram:not(.turned) .afterTurn, .altitudeDiagram.turned .beforeTurn { display: none; }
+      .altitudeDiagram.turned .turnTriangle { transform: translate(180px, 170px) rotate(var(--turn)); }
+      @media (prefers-reduced-motion: no-preference) {
+        .altitudeDiagram.turned .turnTriangle { transition: transform 600ms ease-in-out; }
+        .altitudeDiagram.turned .areaHeightLine { animation: drawAltitude 350ms 600ms ease-out backwards; }
+        .altitudeDiagram.turned .altitudeLabels { animation: showAltitude 180ms 900ms ease-out backwards; }
+      }
+      @keyframes drawAltitude { from { clip-path: inset(0 0 100% 0) view-box; } to { clip-path: inset(0) view-box; } }
+      @keyframes showAltitude { from { opacity: 0; } to { opacity: 1; } }
+      .areaSteps.altitudeSteps { container-type: inline-size; }
+      .altitudeSteps .areaRow { display: block; }
+      .altitudeSteps .areaRowBody { flex-wrap: nowrap; justify-content: center; white-space: nowrap; gap: 0.14em; font-size: min(1em, 7.8cqw); }
+      .altitudeSteps .areaOperator { margin-inline: 0.07em; line-height: 1; padding: 0; }
+      .altitudeSteps .areaDigit { border-radius: 0; border-width: 2px; }
       .areaParallel { stroke: #264b43; fill: none; stroke-width: 3; stroke-linejoin: round; }
       @media (max-width: 599px) {
         .areaOverview:has(.measured) { grid-template-columns: 1fr; gap: 2px; margin-bottom: 6px; }
@@ -3196,6 +3211,8 @@
       html[data-theme="dark"] .circleDiagram .circleArc { stroke: #50d7ab; }
       html[data-theme="dark"] .circleDiagram .areaFill { fill: #745a1b; }
       .circleMode .areaSteps { container-type: inline-size; gap: 12px; justify-items: center; }
+      .circleMode #areaProblemLine { overflow-anchor: none; }
+      .circleMode .areaSteps:has(.circleWork) { padding-bottom: calc(var(--digit-frame-height) + 8px); }
       .circleMode .areaDigit { border-radius: 0; border-width: 2px; }
       .circleCaption { font-size: 16px; color: var(--muted); margin-bottom: -5px; }
       .circleFormula { display: flex; gap: 0.15em; align-items: center; white-space: nowrap; font-size: min(1em, 9cqw); }
@@ -3257,11 +3274,12 @@
         .areaDerivation .areaRowBody > span { font-size: 32px; }
         .areaCalculation .areaRowBody > span { font-size: 32px; }
       }
-      #challengeView.proportionMode .keypad { grid-template-rows: repeat(3, minmax(0, 1fr)); }
-      #challengeView.proportionMode .ratioKey { display: none; }
-      #challengeView.proportionMode .keypad :is([data-key="1"], [data-key="2"], [data-key="3"], #backButton) { grid-row: 1; }
-      #challengeView.proportionMode .keypad :is([data-key="4"], [data-key="5"], [data-key="6"], #clearButton) { grid-row: 2; }
-      #challengeView.proportionMode .keypad :is([data-key="7"], [data-key="8"], [data-key="9"], [data-key="0"]) { grid-row: 3; }
+      #challengeView.proportionMode .keypad:not(.crossKeys) { grid-template-rows: repeat(3, minmax(0, 1fr)); }
+      #challengeView.proportionMode .keypad:not(.crossKeys) .ratioKey { display: none; }
+      #challengeView.proportionMode .keypad:not(.crossKeys) :is([data-key="1"], [data-key="2"], [data-key="3"], #backButton) { grid-row: 1; }
+      #challengeView.proportionMode .keypad:not(.crossKeys) :is([data-key="4"], [data-key="5"], [data-key="6"], #clearButton) { grid-row: 2; }
+      #challengeView.proportionMode .keypad:not(.crossKeys) :is([data-key="7"], [data-key="8"], [data-key="9"], [data-key="0"]) { grid-row: 3; }
+      .proportionMode .fishingOperator { width: 1.15em; height: 1.15em; padding: 0; margin-inline: 0.12em; line-height: 1; }
       .practiceCard { position: relative; }
       .themeToggle {
         position: absolute; top: 6px; right: 8px; z-index: 12;
@@ -3522,7 +3540,7 @@
 
         <section class="cover" id="areaCover" hidden>
           <h1>長方形・三角形・台形の面積</h1>
-          <p class="coverGoal">8問<br />タイムアタック</p>
+          <p class="coverGoal">10問<br />タイムアタック</p>
           <button class="startButton" id="areaStartButton" type="button">スタート</button>
           <button class="backToMenuButton" data-back-menu type="button">えらびなおす</button>
         </section>
@@ -4496,7 +4514,7 @@
       const PROPORTION_BEST_KEY = "proportionBestTimeMs";
       const TRIANGLE_RATIO_TARGET = 9;
       const TRIANGLE_RATIO_BEST_KEY = "triangleRatioBestTimeMs";
-      const AREA_TARGET = 8;
+      const AREA_TARGET = 10;
       const AREA_BEST_KEY = "areaBestTimeMs";
       const CIRCLE_TARGET = 12;
       const CIRCLE_BEST_KEY = "circleBestTimeMs";
@@ -5899,6 +5917,8 @@
           }
         }
         const fact = "外項の積 ＝ 内項の積";
+        const division = (dividend, divisor) => [variable, "=", dividend,
+          { type: "operator", field: "crossDivide", value: "÷" }, divisor];
         const [a, b, c, d] = pick(crossPool);
         const term = { ...variable, coefficient: a };
         const integerCross = question("x にあてはまる数は？", [
@@ -5906,7 +5926,7 @@
           [term, "=", { type: "factorProduct", pairs: [[b, c], [c, b]],
             left: input("crossFirst", b), right: input("crossSecond", c) }],
           [term, "=", input("crossProduct", b * c)],
-          [variable, "=", `${b * c} ÷ ${a}`, "=", input("crossAnswer", d)],
+          [...division(input("crossDividend", b * c), input("crossDivisor", a)), "=", input("crossAnswer", d)],
         ], { kind: "cross", values: [a, b, c, d], fact }, String(d));
 
         const fixed = ({ n, d }) => d === 1 ? String(n) : { type: "staticFraction", numerator: n, denominator: d };
@@ -5944,7 +5964,7 @@
             [fixed(a), "：", fixed(b), "=", fixed(c), "：", variable],
             [fixed(a), variable, "=", entry("crossFirst", b), "×", entry("crossSecond", c)],
             [fixed(a), variable, "=", entry("crossProduct", product)],
-            [variable, "=", fixed(product), "÷", fixed(a)],
+            division(entry("crossDividend", product), entry("crossDivisor", a)),
             [variable, "=", entry("dividend", product), "×", entry("inverse", { n: a.d, d: a.n }),
               "=", entry("crossAnswer", answer)],
           ], { kind: "fractionCross", fact, values: [a, b, c, answer], orders }, areaFractionText(answer));
@@ -6559,6 +6579,7 @@
         fishingQuestion.textContent = fishingProblem.text;
         fishingSteps.replaceChildren();
         fishingSteps.classList.toggle("fractionCrossSteps", fishingProblem.kind === "fractionCross");
+        keypad.classList.toggle("crossKeys", fishingProblem.fields.includes("crossDivide"));
         fishingSteps.classList.toggle("fishingConversionSteps", Boolean(fishingProblem.alignedConversion));
         const completedFields = new Set();
         let factorChain = null;
@@ -6935,6 +6956,25 @@
           deck.push(question(`trapezoid${unknown === "surface" ? "Area" : unknown === "height" ? "Height" : "Top"}`,
             "trapezoid", unknown, measures, measures[unknown], steps, hint));
         }
+        for (const [short, long, hypotenuse, mirror] of [[3, 4, 5, false], [5, 12, 13, true]]) {
+          const surface = short * long / 2;
+          const altitude = areaFraction(2 * surface, hypotenuse);
+          const steps = [
+            row([number("legA", short), operator("multiply", "×"), number("legB", long),
+              "÷ 2", "=", number("surface", surface), "cm²"], false),
+            row([number("knownArea", surface), "× 2", operator("divide", "÷"), number("hypotenuse", hypotenuse),
+              "=", inputFraction("answer", altitude), "cm"], false),
+          ];
+          deck.push({
+            kind: "hypotenuseHeight", shape: "rightTriangle", unknown: "height", mirror,
+            measures: { short: areaFraction(short), long: areaFraction(long), hypotenuse: areaFraction(hypotenuse),
+              surface: areaFraction(surface), height: altitude },
+            answer: altitude, answerText: areaFractionText(altitude) + " cm", unit: "cm",
+            text: "直角三角形の面積を求めよ。", hint: [], steps,
+            productOrders: areaProductOrders(steps[0].parts.slice(0, 3)),
+            fields: steps.flatMap(step => areaPartFields(step.parts)),
+          });
+        }
         return deck;
       }
 
@@ -6963,6 +7003,7 @@
           if (sector) {
             const choices = sectorPool.filter(item => {
               const whole = area ? item.radius ** 2 : 2 * item.radius;
+              if (target === "angle" && whole === item.ratio.d) return false;
               return !usedAngles.has(item.angle) && whole % item.ratio.d === 0
                 && whole / item.ratio.d * item.ratio.n >= 2;
             });
@@ -6986,9 +7027,11 @@
             answer = areaFraction(value);
             answerText = value + " cm";
           } else if (target === "angle") {
-            line([num("arc", coefficient), "π", op("divide", "÷"), "(", "2 ×", num("radius", radius), "π )"]);
-            line(["=", fraction("ratio", ratio.n, ratio.d)]);
-            line(["360° ×", { type: "staticFraction", ...ratio }, "=", num("angle", angle), "°"]);
+            const piTerm = (field, value) => ({ type: "expression", parts: [num(field, value), "π"] });
+            line([num("factor", 2), op("times", "×"), num("radius", radius), "× π", "=", num("whole", diameter), "π cm"], "円周");
+            line([{ type: "fraction", numerator: piTerm("arc", coefficient), denominator: piTerm("circumference", diameter) },
+              "=", fraction("ratio", ratio.n, ratio.d)], "弧の長さは円周の何分の何？");
+            line([num("fullAngle", 360), "°", "×", fraction("angleRatio", ratio.n, ratio.d), "=", num("angle", angle), "°"], "中心角");
             answer = areaFraction(angle);
             answerText = angle + "°";
           } else {
@@ -7020,7 +7063,7 @@
             answer = areaFraction(total, 100);
             answerText = decimal(total) + " " + unit;
           }
-          const productOrders = ["radiusCircumference", "sectorArc", "sectorPerimeter"].includes(kind)
+          const productOrders = ["radiusCircumference", "sectorArc", "sectorPerimeter", "sectorAngle"].includes(kind)
             ? areaProductOrders(steps[0].parts.slice(0, 3)) : [];
           return {
             kind, given, target, text, radius, angle, coefficient, straight, unit, answer, answerText,
@@ -7205,9 +7248,58 @@
         areaDiagram.setAttribute("aria-label", measurement + " cm" + extra);
       }
 
+      function renderAltitudeDiagram(item) {
+        const { short, long, hypotenuse } = item.measures;
+        const direction = item.mirror ? -1 : 1;
+        const scale = 270 / hypotenuse.n;
+        const dx = direction * long.n * scale / 2;
+        const dy = short.n * scale / 2;
+        // Rotate about the midpoint of the hypotenuse. The projection of the short leg is a²/c.
+        const turn = direction * Math.atan2(short.n, long.n);
+        const left = 180 - direction * 135;
+        const right = 180 + direction * 135;
+        const foot = left + direction * short.n ** 2 / hypotenuse.n * scale;
+        const height = short.n * long.n / hypotenuse.n * scale;
+        const label = (x, y, value, unit = "cm") =>
+          `<text x="${x}" y="${y}">${value}<tspan dx="3">${unit}</tspan></text>`;
+        areaDiagram.className = "areaDiagram measured altitudeDiagram";
+        areaDiagram.innerHTML = `<svg viewBox="0 0 360 234" aria-hidden="true" style="--turn:${turn}rad">
+          <g class="turnTriangle">
+            <polygon class="areaShape" points="${-dx},${dy} ${-dx},${-dy} ${dx},${-dy}"/>
+            <path d="M${-dx} ${-dy + 13}h${direction * 13}v-13" fill="none" stroke="#264b43" stroke-width="2"/>
+          </g>
+          <g class="beforeTurn">
+            ${label(180 - dx - direction * 28, 110, short.n)}
+            ${label(180, 110 - dy - 20, long.n)}
+            ${label(180, 141, hypotenuse.n)}
+          </g>
+          <g class="afterTurn">
+            <path class="areaHeightLine" d="M${foot} ${170 - height}V170"/>
+            <g class="altitudeLabels">
+              <path d="M${foot} 157h${direction * 13}v13" fill="none" stroke="#264b43" stroke-width="2"/>
+              ${label((left + foot) / 2 - direction * 27, 162 - height / 2, short.n)}
+              ${label((right + foot) / 2 + direction * 12, 152 - height / 2, long.n)}
+              ${label(180, 195, hypotenuse.n)}
+              ${label(foot + direction * 31, 170 - height * 0.49, "x")}
+              ${label(180 + direction * 24, 170 - height * 0.19, item.measures.surface.n, "cm²")}
+            </g>
+          </g>
+        </svg>`;
+      }
+
+      function updateAltitudeStage() {
+        const { measures, steps, text } = areaProblem;
+        const turned = areaPartFields(steps[0].parts).every(part => areaValues[part.field] === areaExpected(part));
+        areaDiagram.classList.toggle("turned", turned);
+        areaQuestion.textContent = turned ? "斜辺を底辺にしたときの高さを求めよ。" : text;
+        const given = `直角をはさむ辺は${measures.short.n} cmと${measures.long.n} cm、斜辺は${measures.hypotenuse.n} cm`;
+        areaDiagram.setAttribute("aria-label", given + (turned ? `、面積は${measures.surface.n} cm²、斜辺への高さはx cm` : ""));
+      }
+
       function renderAreaDiagram() {
         const item = areaProblem;
         if (selectedApp === "circle") return renderCircleDiagram(item);
+        if (item.kind === "hypotenuseHeight") return renderAltitudeDiagram(item);
         areaDiagram.className = `areaDiagram ${item.shape}`;
         if (item.shape === "triangle" || item.kind === "trapezoidArea") return renderMeasuredAreaDiagram(item);
         const points = item.shape === "rectangle" ? "110,60 350,60 350,210 110,210" : "160,60 280,60 350,210 110,210";
@@ -7302,11 +7394,38 @@
         }
       }
 
+      function scrollAreaToField() {
+        const input = areaSteps.querySelector(`[data-area-field="${areaActiveField}"]`);
+        if (!input) return;
+        const multiplicand = selectedApp === "circle" && areaSteps.querySelector(".circleWork .circleDecimal");
+        if (!multiplicand) {
+          input.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+          return;
+        }
+        const viewport = areaProblemLine.getBoundingClientRect();
+        const rect = input.getBoundingClientRect();
+        // Keep 3.14 in view when possible, but reserve a tile above the fixed keypad first.
+        const keyTop = keypad.getBoundingClientRect().top || viewport.bottom;
+        const limit = Math.min(viewport.bottom - 6, keyTop - Math.min(rect.height + 6, viewport.height / 3));
+        const down = rect.bottom - limit;
+        const up = multiplicand.getBoundingClientRect().top - viewport.top - 8;
+        const offset = Math.max(down, Math.min(0, up));
+        if (Math.abs(offset) < 1) return;
+        const visible = rect.top >= viewport.top && rect.bottom <= viewport.bottom;
+        areaProblemLine.scrollBy({
+          top: Math.ceil(offset),
+          behavior: visible && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant",
+        });
+      }
+
       function renderAreaEntry(scroll = false) {
         if (!areaProblem) return;
         areaSteps.replaceChildren();
         const circle = selectedApp === "circle";
-        const chain = !circle && !["trapezoidTop", "trapezoidHeight"].includes(areaProblem.kind);
+        const altitude = areaProblem.kind === "hypotenuseHeight";
+        const chain = !circle && !altitude && !["trapezoidTop", "trapezoidHeight"].includes(areaProblem.kind);
+        areaSteps.classList.toggle("altitudeSteps", altitude);
+        if (altitude) updateAltitudeStage();
         areaSteps.classList.toggle("areaChain", chain);
         areaSteps.classList.toggle("areaDerivation", areaProblem.kind === "trapezoidTop");
         areaSteps.classList.toggle("areaCalculation", areaProblem.kind === "trapezoidHeight");
@@ -7353,7 +7472,7 @@
           document.querySelector(`#${id}`).dataset.areaBlocked = String(!operator || (value === "+" && active?.value !== "+"));
         }
         fitAreaLayout();
-        if (scroll) areaSteps.querySelector(`[data-area-field="${areaActiveField}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+        if (scroll) scrollAreaToField();
       }
 
       function resetAreaEntry() {
@@ -7374,7 +7493,7 @@
         areaProblemLine.scrollTop = 0;
         requestAnimationFrame(() => {
           if ((selectedApp === "area" || selectedApp === "circle") && !isAnswerLocked) {
-            areaSteps.querySelector(`[data-area-field="${areaActiveField}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+            scrollAreaToField();
           }
         });
       }
@@ -14403,6 +14522,7 @@
         updateKeyboardGuideHeight();
         if (!appMenu.hidden) resizeMenuLayout();
         if (selectedApp === "area" && !challengeView.hidden) fitAreaLayout();
+        if (selectedApp === "circle" && !challengeView.hidden) scrollAreaToField();
         if (selectedApp === "proportion" && !challengeView.hidden) renderProportionDiagram();
       });
       window.setInterval(updateProgress, 100);
