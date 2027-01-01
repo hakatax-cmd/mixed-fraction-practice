@@ -3096,6 +3096,7 @@
         }
       }
       #chooseArea { background: var(--mint); }
+      #chooseCircle { background: var(--cool); }
       #chooseMentalDivision { background: var(--cool); }
       #chooseLeadingMultiplication { background: var(--mint); }
       #leadingMultiplicationProblemLine {
@@ -3157,11 +3158,68 @@
       .areaDimension { position: absolute; display: flex; align-items: center; gap: 3px; transform: translateX(-50%); white-space: nowrap; }
       .areaDimension.base { left: 57.5%; top: 71.25%; }
       .areaDimension.height { right: 78%; top: 42.1875%; transform: translateY(-50%); }
-      .areaDimension.top { left: 55%; top: 5%; }
+      .areaDiagram.trapezoid:not(.measured) { margin-top: 12px; }
+      .areaDimension.top { left: 55%; bottom: calc(84.375% + 4px); }
       .areaDimension.surface { left: 57.5%; top: 42.1875%; transform: translate(-50%, -50%); }
-      .areaDiagram.triangle .areaDimension.surface { left: 41.25%; top: 47.8125%; }
+      .areaDiagram.measured { aspect-ratio: 360 / 234; max-width: 400px; }
+      .areaOverview:has(.measured) { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+      .areaDiagram.measured text { fill: var(--ink); font-size: 21px; text-anchor: middle; dominant-baseline: central; }
+      .areaDiagram.measured tspan { font-size: 13px; }
+      .areaParallel { stroke: #264b43; fill: none; stroke-width: 3; stroke-linejoin: round; }
+      @media (max-width: 599px) {
+        .areaOverview:has(.measured) { grid-template-columns: 1fr; gap: 2px; margin-bottom: 6px; }
+        .areaOverview:has(.measured) .areaPrompt { grid-row: 1; }
+        .areaOverview:has(.measured) .areaQuestion { text-align: center; }
+        .areaDiagram.measured { max-width: 344px; }
+      }
       .areaDimension .areaUnit { font-size: 11px; }
       .areaHint { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px; width: fit-content; max-width: 100%; margin: 8px 0 0; padding: 5px 6px; font-size: 16px; line-height: 1.3; border: 2px solid #e4bb44; background: var(--hint); border-radius: 4px; }
+      .circleMode .areaOverview { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 12px; }
+      .circleDiagram { aspect-ratio: 1; max-width: 268px; margin: 0 auto; }
+      .circleDiagram.semicircle { aspect-ratio: 240 / 165; }
+      .circleDiagram svg { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .circleDiagram .circleGuide { stroke: var(--line); stroke-width: 2; stroke-dasharray: 5 6; }
+      .circleDiagram .circleEdge { stroke: var(--ink); stroke-width: 3; }
+      .circleDiagram .areaFill { fill: #ffe184; fill-opacity: 0.65; }
+      .circleDiagram .circleRadius { stroke: #d13e54; stroke-width: 4; }
+      .circleDiagram .circleDiameter { stroke: #1977b4; stroke-width: 4; }
+      .circleDiagram .circleArc { stroke: #008364; stroke-width: 7; }
+      .circleDiagram .circleAngle { stroke: #bd7914; fill: #ffca54; stroke-width: 2; }
+      .circleDiagram text { fill: var(--ink); font-size: 24px; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--surface); stroke-width: 4; }
+      .circleDiagram .circleRadiusText { fill: #c02f49; }
+      .circleDiagram .circleDiameterText { fill: #156da8; }
+      .circleDiagram .circleDegrees { font-size: 21px; }
+      html[data-theme="dark"] .circleDiagram .circleRadius { stroke: #ff8799; }
+      html[data-theme="dark"] .circleDiagram .circleRadiusText { fill: #ff8799; }
+      html[data-theme="dark"] .circleDiagram .circleDiameter { stroke: #69caff; }
+      html[data-theme="dark"] .circleDiagram .circleDiameterText { fill: #69caff; }
+      html[data-theme="dark"] .circleDiagram .circleArc { stroke: #50d7ab; }
+      html[data-theme="dark"] .circleDiagram .areaFill { fill: #745a1b; }
+      .circleMode .areaSteps { container-type: inline-size; gap: 12px; justify-items: center; }
+      .circleMode .areaDigit { border-radius: 0; border-width: 2px; }
+      .circleCaption { font-size: 16px; color: var(--muted); margin-bottom: -5px; }
+      .circleFormula { display: flex; gap: 0.15em; align-items: center; white-space: nowrap; font-size: min(1em, 9cqw); }
+      .circleFormula.longFormula { font-size: min(1em, 8cqw); }
+      .circleFormula .areaOperator { margin-inline: 0.07em; padding: 0; line-height: 1; }
+      .circleFormula .areaFraction { grid-template-rows: 1.32em 3px 1.32em; }
+      .circleFormula .areaFraction i { height: 3px; }
+      .circleMode .areaOverview:has(+ .areaSteps .circleWork) .circleDiagram { max-width: 116px; }
+      .circleWork { --cell: 0.86em; --gap: 0.24em; font-size: min(1em, 10cqw); display: grid; gap: 0.2em; padding-right: 0.6em; }
+      .circleSummary { display: flex; gap: 1em; justify-content: center; align-items: baseline; font-size: 0.68em; margin: 0 0 0.25em 0.6em; }
+      .circleSummary small { color: var(--muted); font-size: 0.8em; }
+      .circleColumn { display: flex; align-items: center; justify-content: flex-end; position: relative; width: 5.7em; margin-inline: auto; }
+      .circleColumn, .circleColumn .areaInput { gap: var(--gap); }
+      .circleColumn > span:not(.circleUnit), .circleColumn .areaDigit { width: var(--cell); position: relative; text-align: center; line-height: 1.1; }
+      .circleMultiplier { border-bottom: 3px solid var(--ink); padding-bottom: 0.15em; }
+      .circleMultiplier::before { content: "×"; position: absolute; left: 0.2em; }
+      .circleColumn.tens { padding-right: calc(var(--cell) + var(--gap)); }
+      .circleColumn.tens + .product { border-top: 3px solid var(--ink); padding-top: 0.2em; }
+      .circleUnit { position: absolute; left: calc(100% + 0.36em); font-size: 0.6em; }
+      .circleDecimal > span:nth-last-child(3)::before { content: ""; position: absolute; width: 0.14em; height: 0.14em; bottom: 0.06em; left: calc(100% + 0.05em); background: var(--ink); border-radius: 50%; }
+      .circleDecimal > .areaDigit:nth-last-child(3)::before { left: calc(100% + 2px + 0.05em); }
+      .circleFormula .circleDecimal { gap: 0.24em; }
+      .circleWork + .circleFormula { font-size: min(0.9em, 7.1cqw); }
+
       .areaSteps { width: min(100%, 650px); margin-inline: auto; display: grid; gap: 14px; }
       .areaRow { display: grid; grid-template-columns: 0.8em minmax(0, 1fr); gap: 5px; align-items: center; }
       .areaSteps.areaChain { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 16px; }
@@ -3269,6 +3327,7 @@
       html[data-theme="dark"] .dailyCompleteSeal,
       html[data-theme="dark"] #appMenu .menuButton[data-completed-today="true"]::before { color: var(--coral); }
       html[data-theme="dark"] .areaDiagram .areaShape { fill: #1c332b; stroke: #97d9bd; }
+      html[data-theme="dark"] .areaDiagram .areaParallel { stroke: #97d9bd; }
       html[data-theme="dark"] .areaDiagram :is(.areaHeightLine, .areaMeasureLine) { stroke: var(--muted); }
       html[data-theme="dark"] svg text { fill: var(--ink); }
       html[data-theme="dark"] svg [fill="white"] { fill: var(--surface); }
@@ -3315,6 +3374,7 @@
                   <button class="menuButton" id="chooseSimultaneous" type="button">&#20108;&#20803;&#19968;&#27425;<br />&#26041;&#31243;&#24335;</button>
                   <button class="menuButton" id="chooseSubtraction" type="button">&#22235;&#26689;&#12398;<br />&#24341;&#12365;&#31639;</button>
                   <button class="menuButton" id="chooseArea" type="button">長方形・三角形<br />台形の面積</button>
+                  <button class="menuButton" id="chooseCircle" type="button">円と扇形</button>
                   <button class="menuButton" id="chooseFactors" type="button">約数・倍数</button>
                   <button class="menuButton" id="chooseProportion" type="button">比</button>
                   <button class="menuButton" id="chooseTriangleRatio" type="button">三角形・台形の<br />面積と比</button>
@@ -4438,6 +4498,8 @@
       const TRIANGLE_RATIO_BEST_KEY = "triangleRatioBestTimeMs";
       const AREA_TARGET = 8;
       const AREA_BEST_KEY = "areaBestTimeMs";
+      const CIRCLE_TARGET = 12;
+      const CIRCLE_BEST_KEY = "circleBestTimeMs";
       const FISHING_BEST_KEY = "fishingBestTimeMs";
       const EQUATION_TARGET = 12;
       const EQUATION_BEST_KEY = "equationBestTimeMs";
@@ -4487,6 +4549,7 @@
         PROPORTION_BEST_KEY,
         TRIANGLE_RATIO_BEST_KEY,
         AREA_BEST_KEY,
+        CIRCLE_BEST_KEY,
         EQUATION_BEST_KEY,
         SIMULTANEOUS_BEST_KEY,
         PRESCHOOL_BEST_KEY,
@@ -4517,6 +4580,7 @@
         speed: "\u901f\u3055",
         fishing: "\u91e3\u308a\u306e\u554f\u984c",
         area: "長方形・三角形・台形の面積",
+        circle: "円と扇形",
         factors: "約数・倍数",
         proportion: "比",
         triangleRatio: "三角形・台形の面積と比",
@@ -4543,6 +4607,7 @@
         "equation",
         "simultaneous",
         "area",
+        "circle",
         "mentalDivision",
         "factors",
         "powers",
@@ -5156,6 +5221,7 @@
       const fishingQuestion = document.querySelector("#fishingQuestion");
       const fishingSteps = document.querySelector("#fishingSteps");
       const chooseArea = document.querySelector("#chooseArea");
+      const chooseCircle = document.querySelector("#chooseCircle");
       const areaCover = document.querySelector("#areaCover");
       const areaStartButton = document.querySelector("#areaStartButton");
       const areaProblemLine = document.querySelector("#areaProblemLine");
@@ -6736,7 +6802,6 @@
         const pick = items => items[randomInt(0, items.length - 1)];
         const number = (field, value, onesFirst = false) => ({ type: "input", field, value: String(value), onesFirst });
         const operator = (field, value) => ({ type: "operator", field, value });
-        const fixed = value => value.d === 1 ? String(value.n) : ({ type: "staticFraction", ...value });
         const inputFraction = (field, value) => value.d === 1 ? number(field, value.n) : ({
           type: "fraction", numerator: number(`${field}N`, value.n), denominator: number(`${field}D`, value.d),
         });
@@ -6744,7 +6809,7 @@
         const question = (kind, shape, unknown, measures, answer, steps, hint = []) => {
           const unit = unknown === "surface" ? "cm²" : "cm";
           const label = { surface: "面積", base: shape === "rectangle" ? "横の長さ" : "底辺", height: "高さ", top: "上底" }[unknown];
-          const shapeName = { rectangle: "長方形", triangle: "直角三角形", trapezoid: "台形" }[shape];
+          const shapeName = { rectangle: "長方形", triangle: "三角形", trapezoid: "台形" }[shape];
           return { kind, shape, unknown, measures, answer, unit, text: `${shapeName}の${label}を求めよ。`,
             answerText: `${areaFractionText(answer)} ${unit}`, steps, hint,
             productOrders: ["rectangleArea", "triangleArea"].includes(kind) ? areaProductOrders(steps[0].parts) : [],
@@ -6753,86 +6818,92 @@
         const result = (answer, unit, onesFirst = false) => row([
           answer.d === 1 ? number("answer", answer.n, onesFirst) : inputFraction("answer", answer), unit,
         ]);
-        const product = factors => factors.flatMap((value, index) => index ? ["×", fixed(value)] : [fixed(value)]);
+        const deck = [];
         const fractions = [];
-        for (let n = 1; n <= 9; n += 1) {
+        for (let n = 2; n <= 9; n += 1) {
           for (let d = 2; d <= 9; d += 1) if (gcd(n, d) === 1) fractions.push(areaFraction(n, d));
         }
-        const deck = [];
-        const width = randomInt(11, 19), height = randomInt(3, 9);
+        const width = pick(fractions);
+        const integers = [2, 3, 4, 5, 6, 7, 8, 9];
+        const height = pick(integers.filter(h => gcd(h, width.d) === 1));
+        const rectangleArea = areaFraction(width.n * height, width.d);
         deck.push(question("rectangleArea", "rectangle", "surface", {
-          base: areaFraction(width), height: areaFraction(height), surface: areaFraction(width * height),
-        }, areaFraction(width * height), [
-          row([number("base", width), operator("multiply", "×"), number("height", height)], false),
-          result(areaFraction(width * height), "cm²", true),
+          base: width, height: areaFraction(height), surface: rectangleArea,
+        }, rectangleArea, [
+          row([inputFraction("base", width), operator("multiply", "×"), number("height", height)], false),
+          result(rectangleArea, "cm²"),
         ]));
 
-        const rectangleArea = pick(fractions);
-        const rectangleHeight = pick(fractions.filter(height => !areaSurfaceMatchesSide({
-          surface: rectangleArea, height,
-          base: areaFraction(rectangleArea.n * height.d, rectangleArea.d * height.n),
-        })));
-        const rectangleBase = areaFraction(rectangleArea.n * rectangleHeight.d, rectangleArea.d * rectangleHeight.n);
+        const side = pick(integers);
+        const known = pick(integers.filter(h => h !== side));
         deck.push(question("rectangleSide", "rectangle", "base", {
-          base: rectangleBase, height: rectangleHeight, surface: rectangleArea,
-        }, rectangleBase, [
-          row([inputFraction("surface", rectangleArea), operator("divide", "÷"), inputFraction("height", rectangleHeight)], false),
-          row(product([rectangleArea, areaFraction(rectangleHeight.d, rectangleHeight.n)])),
-          result(rectangleBase, "cm"),
+          base: areaFraction(side), height: areaFraction(known), surface: areaFraction(side * known),
+        }, areaFraction(side), [
+          row([number("surface", side * known), operator("divide", "÷"), number("height", known)], false),
+          result(areaFraction(side), "cm"),
         ]));
 
-        const trianglePairs = [];
-        for (const base of fractions) {
-          for (const height of fractions) {
-            if (gcd(base.n * height.n, base.d * height.d * 2) === 1) continue;
-            const surface = areaFraction(base.n * height.n, base.d * height.d * 2);
-            if (surface.n <= 81 && surface.d <= 81 && !areaSurfaceMatchesSide({ base, height, surface })) {
-              trianglePairs.push({ base, height, surface });
+        // The altitude splits the base into two runs. Only show exact integer lengths.
+        const areaTriangles = [], sideTriangles = [];
+        for (let h = 3; h <= 12; h += 1) {
+          for (let b = 3; b <= 21; b += 1) {
+            const area = b * h / 2;
+            if (!Number.isInteger(area) || area > 90 || b === h || b / h < 0.8 || b / h > 2.75) continue;
+            for (let run = 2; run < b - 1; run += 1) {
+              const other = b - run;
+              if (run * other === h * h || Math.min(run, other) < h / 3) continue;
+              const left = Math.sqrt(run * run + h * h);
+              const right = Math.sqrt(other * other + h * h);
+              if (!Number.isInteger(left) || left === b || right === b) continue;
+              const measures = { base: areaFraction(b), height: areaFraction(h), surface: areaFraction(area) };
+              if (h <= 9 && (b <= 9 || (b % 2 === 0 && b <= 18))) {
+                areaTriangles.push({ ...measures, leftSide: areaFraction(left) }, { ...measures, rightSide: areaFraction(left) });
+              }
+              if (Number.isInteger(right)) {
+                sideTriangles.push({ ...measures, leftSide: areaFraction(left), rightSide: areaFraction(right) });
+              }
             }
           }
         }
-        const triangle = pick(trianglePairs);
+        const triangle = pick(areaTriangles);
         deck.push(question("triangleArea", "triangle", "surface", triangle, triangle.surface, [
-          row([inputFraction("base", triangle.base), operator("multiply", "×"), inputFraction("height", triangle.height),
+          row([number("base", triangle.base.n), operator("multiply", "×"), number("height", triangle.height.n),
             operator("halfMultiply", "×"), inputFraction("half", areaFraction(1, 2))], false),
           result(triangle.surface, "cm²"),
         ]));
 
-        const integerTriangles = [];
-        for (let base = 3; base <= 9; base += 1) {
-          for (let height = 3; height <= 9; height += 1) {
-            const surface = areaFraction(base * height, 2);
-            const measures = { base: areaFraction(base), height: areaFraction(height), surface };
-            if (surface.d === 1 && surface.n !== 2 && !areaSurfaceMatchesSide(measures)) integerTriangles.push(measures);
-          }
+        const baseProblem = pick(sideTriangles.filter(item => item.surface.n !== triangle.surface.n));
+        const heightProblem = pick(sideTriangles.filter(item => item.surface.n !== baseProblem.surface.n
+          && item.surface.n !== triangle.surface.n));
+        for (const [item, unknown, given] of [[baseProblem, "base", "height"], [heightProblem, "height", "base"]]) {
+          deck.push(question(unknown === "base" ? "triangleBase" : "triangleHeight", "triangle", unknown, item, item[unknown], [
+            row([number("surface", item.surface.n), "× 2", operator("divide", "÷"), number(given, item[given].n)], false),
+            result(item[unknown], "cm"),
+          ]));
         }
-        const baseProblem = pick(integerTriangles);
-        deck.push(question("triangleBase", "triangle", "base", baseProblem, baseProblem.base, [
-          row([inputFraction("surface", baseProblem.surface), "× 2", operator("divide", "÷"), inputFraction("height", baseProblem.height)], false),
-          result(baseProblem.base, "cm"),
-        ], ["X ×", fixed(baseProblem.height), "÷ 2 =", fixed(baseProblem.surface)]));
 
-        const heightProblem = pick(integerTriangles.filter(item => item !== baseProblem));
-        const { base, surface } = heightProblem;
-        deck.push(question("triangleHeight", "triangle", "height", heightProblem, heightProblem.height, [
-          row([number("surface", surface.n), "× 2", operator("divide", "÷"), inputFraction("base", base)], false),
-          result(heightProblem.height, "cm"),
-        ], [fixed(base), "× X ÷ 2 =", fixed(surface)]));
-
-        const trapezoids = [];
+        const trapezoids = [], withSide = [];
         for (let top = 1; top < 10; top += 1) {
           for (let base = top + 1; base <= 10; base += 1) {
             for (let height = 2; height <= 10; height += 1) {
               const surface = (top + base) * height / 2;
               if (Number.isInteger(surface) && ![top, base, height, top + base].includes(surface)) {
-                trapezoids.push({ top, base, height, surface });
+                const trapezoid = { top, base, height, surface };
+                trapezoids.push(trapezoid);
+                for (let run = 1; run < base - top; run += 1) {
+                  const side = Math.sqrt(height * height + run * run);
+                  if (Number.isInteger(side) && ![top, base, surface].includes(side)) {
+                    withSide.push({ trapezoid, side });
+                  }
+                }
               }
             }
           }
         }
         const used = new Set();
         for (const unknown of ["surface", "height", "top"]) {
-          const item = pick(trapezoids.filter(value => !used.has(JSON.stringify(value))
+          const extra = unknown === "surface" ? pick(withSide) : null;
+          const item = extra?.trapezoid ?? pick(trapezoids.filter(value => !used.has(JSON.stringify(value))
             && (unknown !== "height" || (value.top + value.base) % 2 === 0)
             && (unknown !== "top" || (value.top + value.base <= 9 && value.height <= 9))));
           used.add(JSON.stringify(item));
@@ -6840,6 +6911,7 @@
           const measures = Object.fromEntries(Object.entries(item).map(([key, value]) => [key, areaFraction(value)]));
           let steps, hint = [];
           if (unknown === "surface") {
+            measures.rightSide = areaFraction(extra.side);
             steps = [row([{
               type: "fraction",
               numerator: { type: "expression", parts: [number("top", item.top), "+", number("base", item.base)] },
@@ -6866,8 +6938,115 @@
         return deck;
       }
 
+      function createCircleDeck() {
+        const pick = items => items[randomInt(0, items.length - 1)];
+        const num = (field, value) => ({ type: "input", field, value: String(value) });
+        const op = (field, value) => ({ type: "operator", field, value });
+        const fraction = (name, n, d) => ({
+          type: "fraction", numerator: num(name + "N", n), denominator: num(name + "D", d),
+        });
+        const decimal = cents => Math.floor(cents / 100) + "." + String(cents % 100).padStart(2, "0");
+        const usedAngles = new Set();
+        const sectorPool = [];
+        for (const angle of [30, 45, 60, 90, 120, 135, 150, 210, 225, 240, 270, 300]) {
+          const ratio = areaFraction(angle, 360);
+          for (let radius = 3; radius <= 9; radius += 1) {
+            sectorPool.push({ angle, radius, ratio });
+          }
+        }
+        const build = (kind, text, given, target) => {
+          const sector = kind.startsWith("sector");
+          const half = kind.startsWith("half");
+          const area = target === "area";
+          const perimeter = target === "perimeter";
+          let radius = randomInt(3, 9), angle = half ? 180 : 360, ratio;
+          if (sector) {
+            const choices = sectorPool.filter(item => {
+              const whole = area ? item.radius ** 2 : 2 * item.radius;
+              return !usedAngles.has(item.angle) && whole % item.ratio.d === 0
+                && whole / item.ratio.d * item.ratio.n >= 2;
+            });
+            ({ radius, angle, ratio } = pick(choices));
+            usedAngles.add(angle);
+          }
+          const diameter = 2 * radius;
+          const whole = area ? radius ** 2 : diameter;
+          const coefficient = whole * angle / 360;
+          const straight = perimeter ? diameter : 0;
+          const unit = area ? "cm²" : target === "angle" ? "°" : "cm";
+          const steps = [];
+          const line = (parts, label = "") => steps.push({ parts, label });
+          const radiusLine = () => line([num("diameter", diameter), op("divide", "÷"), "2", "=", num("radius", radius), "cm"]);
+          let answer, answerText;
+          if (target === "diameter" || target === "radius") {
+            if (target === "diameter") {
+              line([num("radius", radius), op("times", "×"), "2", "=", num("diameter", diameter), "cm"]);
+            } else radiusLine();
+            const value = target === "diameter" ? diameter : radius;
+            answer = areaFraction(value);
+            answerText = value + " cm";
+          } else if (target === "angle") {
+            line([num("arc", coefficient), "π", op("divide", "÷"), "(", "2 ×", num("radius", radius), "π )"]);
+            line(["=", fraction("ratio", ratio.n, ratio.d)]);
+            line(["360° ×", { type: "staticFraction", ...ratio }, "=", num("angle", angle), "°"]);
+            answer = areaFraction(angle);
+            answerText = angle + "°";
+          } else {
+            const formula = () => [num("factor", area ? radius : 2), op("times", "×"), num("radiusFactor", radius), "× π"];
+            if (sector) {
+              line([...formula(), "×", fraction("angle", angle, 360)], perimeter ? "弧の長さ" : "");
+              line(["=", num("whole", whole), "π ×", fraction("ratio", ratio.n, ratio.d)]);
+              line(["=", num("coefficient", coefficient), "π"]);
+            } else if (half || kind === "diameterCircumference") {
+              line([num("coefficient", coefficient), "× π"], perimeter ? "弧の長さ" : "");
+            } else {
+              if (given === "diameter") radiusLine();
+              line([...formula(), "=", num("coefficient", coefficient), "π"]);
+            }
+            if (perimeter) line([coefficient + "π", op("plus", "+"), num("straight", straight)], "周りの長さ");
+
+            // Work in hundredths throughout. The decimal point never occupies an input tile.
+            const product = 314 * coefficient;
+            const written = (name, n, point = false) => ({ ...num(name, n), rightFirst: true, point });
+            const parts = [];
+            if (coefficient >= 10 && coefficient % 10) {
+              parts.push(written("ones", 314 * (coefficient % 10)),
+                written("tens", 314 * Math.floor(coefficient / 10)));
+            }
+            parts.push(written("product", product, true));
+            steps.push({ work: true, parts });
+            const total = product + straight * 100;
+            if (perimeter) line([decimal(product), "+", String(straight), "=", written("total", total, true), unit]);
+            answer = areaFraction(total, 100);
+            answerText = decimal(total) + " " + unit;
+          }
+          const productOrders = ["radiusCircumference", "sectorArc", "sectorPerimeter"].includes(kind)
+            ? areaProductOrders(steps[0].parts.slice(0, 3)) : [];
+          return {
+            kind, given, target, text, radius, angle, coefficient, straight, unit, answer, answerText,
+            rotation: sector ? randomInt(0, 11) * 30 : half ? 180 : 0,
+            hint: [], productOrders, steps, fields: steps.flatMap(step => areaPartFields(step.parts)),
+          };
+        };
+        return [
+          build("diameter", "直径を求めよ。", "radius", "diameter"),
+          build("radius", "半径を求めよ。", "diameter", "radius"),
+          build("radiusCircumference", "円周を求めよ。", "radius", "circumference"),
+          build("diameterCircumference", "円周を求めよ。", "diameter", "circumference"),
+          build("halfArc", "半円の弧の長さを求めよ。", "radius", "arc"),
+          build("halfPerimeter", "半円の周りの長さを求めよ。", "radius", "perimeter"),
+          build("radiusArea", "円の面積を求めよ。", "radius", "area"),
+          build("diameterArea", "円の面積を求めよ。", "diameter", "area"),
+          build("sectorArc", "扇形の弧の長さを求めよ。", "radius", "arc"),
+          build("sectorArea", "扇形の面積を求めよ。", "radius", "area"),
+          build("sectorPerimeter", "扇形の周りの長さを求めよ。", "radius", "perimeter"),
+          build("sectorAngle", "扇形の中心角を求めよ。", "radius", "angle"),
+        ];
+      }
+
       function areaDigitOrder(part) {
         const indices = Array.from(part.value, (_, index) => index);
+        if (part.rightFirst) return indices.reverse();
         if (!part.onesFirst) return indices;
         return indices.length > 2 ? [...indices.slice(2).reverse(), ...indices.slice(0, 2)] : indices.reverse();
       }
@@ -6903,7 +7082,7 @@
           element.setAttribute("aria-label", "計算記号");
           return element;
         }
-        element.className = "areaInput";
+        element.className = part.point ? "areaInput circleDecimal" : "areaInput";
         element.setAttribute("aria-label", `${part.value.length}桁の数値入力`);
         const entryOrder = areaDigitOrder(part);
         for (let index = 0; index < part.value.length; index += 1) {
@@ -6917,15 +7096,126 @@
         return element;
       }
 
+      function areaParallelMark(x, y) {
+        return `<path class="areaParallel" d="M${x - 5} ${y - 6}l9 6 -9 6"/>`;
+      }
+
+      function renderMeasuredAreaDiagram(item) {
+        const { base, height, top, leftSide, rightSide } = item.measures;
+        const labels = [], descriptions = [];
+        const label = (key, name, x, y) => {
+          const value = item.unknown === key ? "x" : item.measures[key].n;
+          const unit = key === "surface" ? "cm²" : "cm";
+          labels.push(`<text x="${x}" y="${y}">${value}<tspan dx="3">${unit}</tspan></text>`);
+          descriptions.push(`${name} ${value} ${unit}`);
+        };
+        const scale = Math.min((top ? 238 : 284) / base.n, (top ? 144 : 168) / height.n);
+        const w = base.n * scale, h = height.n * scale;
+        const x = (top ? 184 : 180) - w / 2, end = x + w;
+        const y = (top ? 116 : 103) - h / 2, bottom = y + h;
+        const side = leftSide || rightSide;
+        const run = Math.sqrt(side.n ** 2 - height.n ** 2) * scale;
+        const apex = leftSide ? x + run : end - run;
+        const middle = (x + end) / 2;
+        const foot = top ? x - 17 : apex;
+        const points = top ? `${apex - top.n * scale},${y} ${apex},${y}` : `${apex},${y}`;
+        const measure = (left, right, lineY) =>
+          `<path class="areaMeasureLine" d="M${left} ${lineY}H${right}M${left - 3} ${lineY + 5}l6 -10M${right - 3} ${lineY + 5}l6 -10"/>`;
+        const midY = y + h / 2;
+        let guides;
+        if (top) {
+          const start = apex - top.n * scale;
+          const center = (start + apex) / 2;
+          guides = `<path class="areaHeightLine" d="M${start} ${y}H${foot}V${bottom}H${x}"/>`
+            + areaParallelMark(center, y) + areaParallelMark(middle, bottom);
+          label("top", "上底", center, y - 22);
+          label("height", "高さ", foot - 24, midY);
+          label("surface", "面積", (center + middle) / 2, midY);
+        } else {
+          // Break the dashed altitude at its label; place the area in the wider half.
+          const labelY = y + h * 0.55;
+          const wider = apex < middle ? end : x;
+          const compact = Math.abs(wider - apex) < 90;
+          const areaY = bottom - h * 0.18;
+          const gap = compact ? `V${areaY - 14}M${apex} ${areaY + 14}` : "";
+          guides = `<path class="areaHeightLine" d="M${apex} ${y}V${labelY - 13}M${apex} ${labelY + 13}${gap}V${bottom}"/>`
+            + measure(x, end, bottom + 9);
+          label("height", "高さ", apex, labelY);
+          label("surface", "面積", compact ? apex : apex + (wider - apex) * 0.42, areaY);
+        }
+        if (leftSide) label("leftSide", "左の辺", (x + apex) / 2 - 33, midY - 10);
+        if (rightSide) label("rightSide", "右の辺", (end + apex) / 2 + 33, midY - 10);
+        label("base", top ? "下底" : "底辺", middle, bottom + (top ? 22 : 30));
+        const direction = top || apex >= middle ? 11 : -11;
+        areaDiagram.className += " measured";
+        areaDiagram.innerHTML = `<svg viewBox="0 0 360 234" aria-hidden="true"><polygon class="areaShape"
+          points="${x},${bottom} ${points} ${end},${bottom}"/>
+          ${guides}<path d="M${foot} ${bottom - 11}h${direction}v11" fill="none" stroke="#264b43" stroke-width="2"/>
+          ${labels.join("")}</svg>`;
+        areaDiagram.setAttribute("aria-label", descriptions.join("、"));
+      }
+
+      function renderCircleDiagram(item) {
+        const { radius, angle, rotation, target, given } = item;
+        const half = angle === 180, full = angle === 360;
+        const point = (degrees, distance) => {
+          const radians = degrees * Math.PI / 180;
+          return [120 + distance * Math.cos(radians), 120 + distance * Math.sin(radians)];
+        };
+        const arc = r => `M${point(rotation, r)} A${r} ${r} 0 ${angle > 180 ? 1 : 0} 1 ${point(rotation + angle, r)}`;
+        const line = (from, to, style) => `<path class="${style}" d="M${from} L${to}"/>`;
+        const label = ([x, y], text, style = "") => `<text class="${style}" x="${x}" y="${y}">${text}</text>`;
+        const disk = '<circle cx="120" cy="120" r="96"';
+        const fill = target === "area" ? "areaFill" : "";
+        const perimeter = target === "perimeter";
+        const diameter = given === "diameter";
+        let drawing = "", captions = "";
+        if (full) {
+          drawing = `${disk} class="${fill} ${target === "circumference" ? "circleArc" : "circleEdge"}"/>`;
+          if (diameter || target === "diameter") {
+            drawing += line([24,120], [216,120], "circleDiameter");
+            captions += label([120,143], (diameter ? 2 * radius : "x") + " cm", "circleDiameterText");
+          }
+          if (!diameter || target === "radius") {
+            const tilt = target === "radius" || target === "diameter";
+            drawing += line([120,120], point(tilt ? -56 : 0, 96), "circleRadius");
+            captions += label(tilt ? [124,72] : [167,101], (target === "radius" ? "x" : radius) + " cm", "circleRadiusText");
+          }
+        } else {
+          const edge = point(rotation, 96), other = point(rotation + angle, 96);
+          if (!half) drawing += disk + ' class="circleGuide"/>';
+          drawing += `<path d="${arc(96)} L120 120 Z" class="circleEdge ${fill}"/>`;
+          drawing += line([120,120], edge, "circleRadius");
+          if (perimeter) drawing += line(edge, [120,120], "circleArc") + line([120,120], other, "circleArc");
+          if (!fill) drawing += `<path class="circleArc" d="${arc(96)}"/>`;
+          if (!half) {
+            drawing += `<path class="circleAngle" d="${arc(25)} L120 120 Z"/>`;
+            captions += label(point(rotation + angle / 2, angle <= 60 ? 66 : 50), (target === "angle" ? "x" : angle) + "°", "circleDegrees");
+          }
+          const [x,y] = point(rotation, 60);
+          const shift = point(rotation - 90, 18 + Math.abs(y - 120) * 0.33);
+          captions += label([x + shift[0] - 120, y + shift[1] - 120], radius + " cm", "circleRadiusText");
+        }
+        areaDiagram.className = "areaDiagram circleDiagram" + (half ? " semicircle" : "");
+        areaDiagram.innerHTML = `<svg viewBox="${half ? "0 0 240 165" : "0 0 240 240"}" aria-hidden="true">
+          ${drawing}<circle cx="120" cy="120" r="5" fill="var(--ink)"/>${captions}</svg>`;
+        const measurement = diameter ? "直径 " + radius * 2 : "半径 " + radius;
+        const extra = target === "angle" ? `、弧の長さ ${item.coefficient}π cm`
+          : half || full ? "" : `、中心角 ${angle}°`;
+        areaDiagram.setAttribute("aria-label", measurement + " cm" + extra);
+      }
+
       function renderAreaDiagram() {
         const item = areaProblem;
+        if (selectedApp === "circle") return renderCircleDiagram(item);
         areaDiagram.className = `areaDiagram ${item.shape}`;
-        const points = item.shape === "rectangle" ? "110,60 350,60 350,210 110,210"
-          : item.shape === "triangle" ? "110,60 350,210 110,210" : "160,60 280,60 350,210 110,210";
+        if (item.shape === "triangle" || item.kind === "trapezoidArea") return renderMeasuredAreaDiagram(item);
+        const points = item.shape === "rectangle" ? "110,60 350,60 350,210 110,210" : "160,60 280,60 350,210 110,210";
         // Labels and dimension ticks share this coordinate plane, including on narrow screens.
         areaDiagram.innerHTML = `<svg viewBox="0 0 400 320" aria-hidden="true"><polygon class="areaShape" points="${points}"/>
           <path class="areaMeasureLine" d="M110 220H350M107 225L113 215M347 225L353 215M96 60V210M91 63L101 57M91 213L101 207"/>
           ${item.shape === "trapezoid" ? '<path class="areaHeightLine" d="M110 60H160M110 60V210"/><path class="areaMeasureLine" d="M160 50H280M157 55L163 45M277 55L283 45"/>' : ''}
+          ${item.shape === "trapezoid" ? areaParallelMark(220, 60) + areaParallelMark(230, 210) : ""}
           <path d="M110 200H120V210" fill="none" stroke="#264b43" stroke-width="2"/></svg>`;
         const labels = [];
         for (const key of ["top", "base", "height", "surface"]) {
@@ -6952,15 +7242,77 @@
         areaDiagram.style.marginBottom = `${Math.ceil(labelBottom - diagramBottom) + 8}px`;
       }
 
+      function renderCircleWork(item, parts) {
+        const sheet = document.createElement("div");
+        sheet.className = "circleWork";
+        const summary = document.createElement("div");
+        summary.className = "circleSummary";
+        summary.textContent = item.coefficient + "π" + (item.straight ? " + " + item.straight : "") + " " + item.unit;
+        const pi = document.createElement("small");
+        pi.textContent = "π ≈ 3.14";
+        summary.append(pi);
+        sheet.append(summary);
+        const row = (content, name) => {
+          const line = document.createElement("div");
+          line.className = "circleColumn " + name;
+          if (typeof content === "string") {
+            for (const digit of content) line.append(renderAreaPart(digit));
+          } else {
+            line.append(renderAreaPart(content));
+          }
+          sheet.append(line);
+          return line;
+        };
+        row("314", "circleDecimal");
+        row(String(item.coefficient), "circleMultiplier");
+        for (const part of parts) {
+          const line = row(part, part.field);
+          if (part.field === "product" && !item.straight) {
+            const unit = renderAreaPart(item.unit);
+            unit.className = "circleUnit";
+            line.append(unit);
+          }
+        }
+        return sheet;
+      }
+
+      function renderCircleEntry() {
+        const { steps } = areaProblem;
+        const incomplete = steps.findIndex(step =>
+          areaPartFields(step.parts).some(part => areaValues[part.field] !== areaExpected(part)));
+        const last = incomplete < 0 ? steps.length - 1 : incomplete;
+        const work = steps.findIndex(step => step.work);
+        const active = steps.findIndex(step => areaPartFields(step.parts).some(part => part.field === areaActiveField));
+        const first = work >= 0 && last >= work && active >= work ? work : 0;
+        const end = first === 0 && work > 0 ? Math.min(last, work - 1) : last;
+        for (const step of steps.slice(first, end + 1)) {
+          if (step.work) {
+            areaSteps.append(renderCircleWork(areaProblem, step.parts));
+            continue;
+          }
+          if (step.label) {
+            const label = renderAreaPart(step.label);
+            label.className = "circleCaption";
+            areaSteps.append(label);
+          }
+          const row = document.createElement("div");
+          row.className = "circleFormula" + (step.parts.length >= 7 ? " longFormula" : "");
+          step.parts.forEach(part => row.append(renderAreaPart(part)));
+          areaSteps.append(row);
+        }
+      }
+
       function renderAreaEntry(scroll = false) {
         if (!areaProblem) return;
         areaSteps.replaceChildren();
-        const chain = !["trapezoidTop", "trapezoidHeight"].includes(areaProblem.kind);
+        const circle = selectedApp === "circle";
+        const chain = !circle && !["trapezoidTop", "trapezoidHeight"].includes(areaProblem.kind);
         areaSteps.classList.toggle("areaChain", chain);
         areaSteps.classList.toggle("areaDerivation", areaProblem.kind === "trapezoidTop");
         areaSteps.classList.toggle("areaCalculation", areaProblem.kind === "trapezoidHeight");
+        if (circle) renderCircleEntry();
         let priorComplete = true;
-        for (const [index, step] of areaProblem.steps.entries()) {
+        for (const [index, step] of (circle ? [] : areaProblem.steps).entries()) {
           if (!chain && !priorComplete) break;
           if (chain && !priorComplete && index !== areaProblem.steps.length - 1) continue;
           const row = document.createElement("div");
@@ -7014,17 +7366,21 @@
         areaHint.replaceChildren();
         areaHint.hidden = !areaProblem.hint.length;
         areaProblem.hint.forEach(part => areaHint.append(renderAreaPart(part)));
+        if (selectedApp === "circle" && areaProblem.target === "angle") {
+          areaHint.hidden = false;
+          areaHint.append(renderAreaPart("弧の長さ " + areaProblem.coefficient + "π cm"));
+        }
         renderAreaEntry();
         areaProblemLine.scrollTop = 0;
         requestAnimationFrame(() => {
-          if (selectedApp === "area" && !isAnswerLocked) {
+          if ((selectedApp === "area" || selectedApp === "circle") && !isAnswerLocked) {
             areaSteps.querySelector(`[data-area-field="${areaActiveField}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
           }
         });
       }
 
       function setAreaActive(field) {
-        if (selectedApp !== "area" || isAnswerLocked || isFinished) return;
+        if ((selectedApp !== "area" && selectedApp !== "circle") || isAnswerLocked || isFinished) return;
         const fields = areaProblem.fields;
         const index = fields.findIndex(part => part.field === field);
         const incomplete = fields.findIndex(part => areaValues[part.field] !== areaExpected(part));
@@ -7049,7 +7405,7 @@
       }
 
       function areaReceive(value) {
-        if (selectedApp !== "area" || isAnswerLocked || isFinished || !areaProblem) return;
+        if ((selectedApp !== "area" && selectedApp !== "circle") || isAnswerLocked || isFinished || !areaProblem) return;
         const part = areaProblem.fields.find(item => item.field === areaActiveField);
         if (!part || !(part.type === "operator" ? /^[×÷+]$/.test(value) : /^\d$/.test(value))) return;
         const stored = areaValues[part.field] || "";
@@ -7069,7 +7425,7 @@
       }
 
       function areaBackspace() {
-        if (selectedApp !== "area" || isAnswerLocked || isFinished || !areaProblem) return;
+        if ((selectedApp !== "area" && selectedApp !== "circle") || isAnswerLocked || isFinished || !areaProblem) return;
         const stored = areaValues[areaActiveField] || "";
         if (stored) areaValues[areaActiveField] = stored.slice(0, -1);
         else {
@@ -7079,8 +7435,12 @@
         renderAreaEntry(true);
       }
 
-      function showAreaCover() {
-        selectedApp = "area";
+      function showAreaCover(app = "area") {
+        selectedApp = app;
+        areaProblem = null;
+        areaDeck = [];
+        areaCover.querySelector("h1").textContent = APP_LABELS[app];
+        areaCover.querySelector(".coverGoal").innerHTML = `${app === "circle" ? CIRCLE_TARGET : AREA_TARGET}問<br>タイムアタック`;
         document.querySelectorAll(".cover").forEach(element => { element.hidden = true; });
         areaCover.hidden = false;
         challengeView.hidden = true; finishPanel.hidden = true; hasStarted = false;
@@ -7088,11 +7448,11 @@
       }
 
       function startAreaChallenge() {
-        selectedApp = "area";
         hasStarted = true;
         document.querySelectorAll(".cover").forEach(element => { element.hidden = true; });
         challengeView.hidden = false; gameArea.hidden = false; finishPanel.hidden = true;
-        areaDeck = createAreaDeck(); areaIndex = 0; areaProblem = areaDeck[0];
+        areaDeck = selectedApp === "circle" ? createCircleDeck() : createAreaDeck();
+        areaIndex = 0; areaProblem = areaDeck[0];
         resetChallenge(); renderProblem(); resetInputs(true);
       }
 
@@ -9945,7 +10305,7 @@
         if (selectedApp === "leadingMultiplication") return true;
         if (selectedApp === "powers") return true;
         if (selectedApp === "mentalDivision") return true;
-        if (selectedApp === "area") return true;
+        if (selectedApp === "area" || selectedApp === "circle") return true;
         return selectedApp === "multiplication" || selectedApp === "basicDivision" || selectedApp === "improperFraction" || selectedApp === "longMultiplication" || selectedApp === "subtraction" || selectedApp === "doubleMultiplication" || selectedApp === "division" || selectedApp === "fractionCalculation" || selectedApp === "fractionAddSubtract" || selectedApp === "grouping" || selectedApp === "ratio" || selectedApp === "speed" || (selectedApp === "fishing" || selectedApp === "factors" || selectedApp === "proportion" || selectedApp === "triangleRatio") || selectedApp === "preschool" || selectedApp === "equation" || selectedApp === "simultaneous";
       }
 
@@ -9953,7 +10313,7 @@
         if (selectedApp === "leadingMultiplication") return longMultiplicationIndex;
         if (selectedApp === "powers") return powersIndex;
         if (selectedApp === "mentalDivision") return divisionIndex;
-        if (selectedApp === "area") return areaIndex;
+        if (selectedApp === "area" || selectedApp === "circle") return areaIndex;
         if (selectedApp === "basicDivision") return basicDivisionIndex;
         if (selectedApp === "improperFraction") return improperFractionIndex;
         if (selectedApp === "division") return divisionIndex;
@@ -9979,6 +10339,7 @@
         if (selectedApp === "factors") return fishingDeck.length || FACTORS_TARGET;
         if (selectedApp === "mentalDivision") return divisionDeck.length || MENTAL_DIVISION_TARGET;
         if (selectedApp === "area") return areaDeck.length || AREA_TARGET;
+        if (selectedApp === "circle") return areaDeck.length || CIRCLE_TARGET;
         if (selectedApp === "basicDivision") return basicDivisionDeck.length;
         if (selectedApp === "improperFraction") return improperFractionDeck.length || IMPROPER_FRACTION_TARGET;
         if (selectedApp === "division") return divisionDeck.length;
@@ -10004,7 +10365,7 @@
         if (selectedApp === "leadingMultiplication") return longMultiplicationAnswer();
         if (selectedApp === "powers") return powersAnswer();
         if (selectedApp === "mentalDivision") return divisionProblem ? divisionProblem.quotient : 0;
-        if (selectedApp === "area") return areaProblem ? areaProblem.answer.n / areaProblem.answer.d : 0;
+        if (selectedApp === "area" || selectedApp === "circle") return areaProblem ? areaProblem.answer.n / areaProblem.answer.d : 0;
         if (selectedApp === "basicDivision") return basicDivisionAnswer();
         if (selectedApp === "improperFraction") return improperFractionAnswer();
         if (selectedApp === "division") return divisionProblem ? divisionProblem.quotient : 0;
@@ -10025,7 +10386,7 @@
       function currentTimedAnswerText() {
         if (selectedApp === "powers" && !powersLogarithm && powersProblem?.exponent < 0) return `1/${powersAnswer()}`;
         if (selectedApp === "mentalDivision") return String(currentTimedAnswer());
-        if (selectedApp === "area") return areaProblem?.answerText || "";
+        if (selectedApp === "area" || selectedApp === "circle") return areaProblem?.answerText || "";
         if (selectedApp === "fraction") {
           const answer = solve();
           return `${answer.whole}\u3068${answer.rest}/${problem.denominator}`;
@@ -10064,7 +10425,7 @@
         if (selectedApp === "leadingMultiplication") return leadingMultiplicationSlots();
         if (selectedApp === "powers") return visibleDigitSlots(POWERS_SLOTS, currentTimedAnswer());
         if (selectedApp === "mentalDivision") return Object.keys(mentalDivisionAnswers);
-        if (selectedApp === "area") return [];
+        if (selectedApp === "area" || selectedApp === "circle") return [];
         if (selectedApp === "multiplication") return MULTIPLICATION_SLOTS;
         if (selectedApp === "basicDivision") return BASIC_DIVISION_SLOTS;
         if (selectedApp === "improperFraction") return IMPROPER_FRACTION_SLOTS;
@@ -10267,6 +10628,7 @@
         if (app === "speed") return SPEED_BEST_KEY;
         if (app === "fishing") return FISHING_BEST_KEY;
         if (app === "area") return AREA_BEST_KEY;
+        if (app === "circle") return CIRCLE_BEST_KEY;
         if (app === "preschool") return PRESCHOOL_BEST_KEY;
         if (app === "equation") return EQUATION_BEST_KEY;
         if (app === "simultaneous") return SIMULTANEOUS_BEST_KEY;
@@ -10960,9 +11322,10 @@
             generate = () => ({ [index]: createSpeedProblem(deck[index].type, new Set()) });
             replace = item => { speedProblem = item; };
             break;
+          case "circle":
           case "area":
             deck = areaDeck; index = areaIndex;
-            generate = createAreaDeck;
+            generate = selectedApp === "circle" ? createCircleDeck : createAreaDeck;
             sameType = (a, b) => a.steps.length === b.steps.length;
             replace = item => { areaProblem = item; };
             break;
@@ -11247,7 +11610,7 @@
         correctAnswer.hidden = true;
         correctAnswer.textContent = "";
         resetDoubleDecimalChoice();
-        if (selectedApp === "area") {
+        if (selectedApp === "area" || selectedApp === "circle") {
           setLocked(false);
           resetAreaEntry();
           return;
@@ -11297,6 +11660,7 @@
         leadingMultiplication: chooseLeadingMultiplication,
         powers: choosePowers,
         area: chooseArea,
+        circle: chooseCircle,
         mentalDivision: chooseMentalDivision,
         multiplication: chooseMultiplication,
         basicDivision: chooseBasicDivision,
@@ -11814,7 +12178,7 @@
         mistakeCount = 0;
         appMenu.hidden = false;
         renderMenu(0, returnApp);
-        challengeView.classList.remove("divisionMode", "ratioMode", "speedMode", "fishingMode", "areaMode");
+        challengeView.classList.remove("divisionMode", "ratioMode", "speedMode", "fishingMode", "areaMode", "circleMode");
         areaCover.hidden = true;
         multiplicationCover.hidden = true;
         basicDivisionCover.hidden = true;
@@ -12125,7 +12489,7 @@
           mistakes.push({ problem: powersLogarithm ? `${powersProblem.base}の何乗が${powersProblem.answer}か` : `${powersProblem.base}の${powersProblem.exponent}乗`, answer: currentTimedAnswerText() });
           return;
         }
-        if (selectedApp === "area") {
+        if (selectedApp === "area" || selectedApp === "circle") {
           mistakes.push({ problem: areaProblem.text, answer: areaProblem.answerText });
           return;
         }
@@ -12439,7 +12803,7 @@
             return;
           }
             speedProblem = speedDeck[speedIndex];
-          } else if (selectedApp === "area") {
+          } else if (selectedApp === "area" || selectedApp === "circle") {
             if (keepChallenge) areaIndex += 1;
             if (areaIndex >= areaDeck.length) {
               finalTime = elapsedTime(); clearedAt = new Date(); isFinished = true;
@@ -12582,9 +12946,9 @@
           startedAt = null; isFinished = false; setLocked(false);
           showFishingCover(selectedApp); return;
         }
-        if (selectedApp === "area") {
+        if (selectedApp === "area" || selectedApp === "circle") {
           startedAt = null; isFinished = false; setLocked(false);
-          showAreaCover(); return;
+          showAreaCover(selectedApp); return;
         }
         finishPanel.hidden = true;
         challengeView.hidden = true;
@@ -13487,9 +13851,10 @@
         leadingMultiplicationProblemLine.hidden = selectedApp !== "leadingMultiplication";
         powersProblemLine.hidden = selectedApp !== "powers";
         mentalDivisionProblemLine.hidden = selectedApp !== "mentalDivision";
-        areaProblemLine.hidden = selectedApp !== "area";
-        challengeView.classList.toggle("areaMode", selectedApp === "area");
-        if (selectedApp !== "area") {
+        areaProblemLine.hidden = selectedApp !== "area" && selectedApp !== "circle";
+        challengeView.classList.toggle("areaMode", !areaProblemLine.hidden);
+        challengeView.classList.toggle("circleMode", selectedApp === "circle");
+        if (areaProblemLine.hidden) {
           keypad.querySelectorAll("[data-area-blocked]").forEach(button => delete button.dataset.areaBlocked);
         }
         const ratioDotKey = document.querySelector("#ratioDotKey");
@@ -13515,7 +13880,7 @@
         challengeView.classList.toggle("divisionMode", selectedApp === "division");
         challengeView.classList.toggle("ratioMode", selectedApp === "ratio");
         challengeView.classList.toggle("speedMode", selectedApp === "speed");
-        challengeView.classList.toggle("fishingMode", (selectedApp === "fishing" || selectedApp === "factors" || selectedApp === "proportion" || selectedApp === "triangleRatio") || selectedApp === "area");
+        challengeView.classList.toggle("fishingMode", (selectedApp === "fishing" || selectedApp === "factors" || selectedApp === "proportion" || selectedApp === "triangleRatio") || selectedApp === "area" || selectedApp === "circle");
         challengeView.classList.toggle("factorsMode", selectedApp === "factors");
         challengeView.classList.toggle("proportionMode", selectedApp === "proportion" || selectedApp === "triangleRatio");
         challengeView.classList.toggle("triangleRatioMode", selectedApp === "triangleRatio");
@@ -13588,7 +13953,7 @@
           renderRatioProblem();
           } else if (selectedApp === "speed") {
             renderSpeedProblem();
-          } else if (selectedApp === "area") {
+          } else if (selectedApp === "area" || selectedApp === "circle") {
             resetAreaEntry();
           } else if ((selectedApp === "fishing" || selectedApp === "factors" || selectedApp === "proportion" || selectedApp === "triangleRatio")) {
             fishingValues = {};
@@ -13675,7 +14040,7 @@
 
       function backspaceAnswer() {
         if (isAnswerLocked || isFinished) return;
-        if (selectedApp === "area") { areaBackspace(); return; }
+        if (selectedApp === "area" || selectedApp === "circle") { areaBackspace(); return; }
         if (selectedApp === "ratio") {
           ratioBackspace();
           return;
@@ -13716,7 +14081,7 @@
 
       function clearAnswer() {
         if (!isAnswerLocked && !isFinished) {
-          if (selectedApp === "area") {
+          if (selectedApp === "area" || selectedApp === "circle") {
             resetClearAnswerConfirm(); clearConfirmationMessage(); resetAreaEntry(); return;
           }
           resetClearAnswerConfirm();
@@ -13779,6 +14144,7 @@
         if (!digit && !/^[×÷+−.]$/.test(key)) return;
         let receive;
         switch (selectedApp) {
+          case "circle":
           case "area": receive = areaReceive; break;
           case "ratio": receive = ratioReceive; break;
           case "speed": receive = speedReceive; break;
@@ -13801,7 +14167,7 @@
       document.querySelectorAll("[data-digit]").forEach((button) => {
         bindFastPress(button, () => {
           resetClearAnswerConfirm();
-          if (selectedApp === "area") { areaReceive(button.dataset.digit); return; }
+          if (selectedApp === "area" || selectedApp === "circle") { areaReceive(button.dataset.digit); return; }
           if (selectedApp === "ratio") {
             ratioReceive(button.dataset.digit);
             return;
@@ -13899,21 +14265,21 @@
       });
 
       bindFastPress(document.querySelector("#ratioTimesKey"), () => {
-        if (selectedApp === "area") areaReceive("×");
+        if (selectedApp === "area" || selectedApp === "circle") areaReceive("×");
         if (selectedApp === "ratio") ratioReceive("\u00d7");
         if (selectedApp === "speed") speedReceive("\u00d7");
         if ((selectedApp === "fishing" || selectedApp === "factors" || selectedApp === "proportion" || selectedApp === "triangleRatio")) fishingReceive("\u00d7");
         if (selectedApp === "equation") equationReceive("\u00d7");
       });
       bindFastPress(document.querySelector("#ratioDivideKey"), () => {
-        if (selectedApp === "area") areaReceive("÷");
+        if (selectedApp === "area" || selectedApp === "circle") areaReceive("÷");
         if (selectedApp === "ratio") ratioReceive("\u00f7");
         if (selectedApp === "speed") speedReceive("\u00f7");
         if ((selectedApp === "fishing" || selectedApp === "factors" || selectedApp === "proportion" || selectedApp === "triangleRatio")) fishingReceive("\u00f7");
         if (selectedApp === "equation") equationReceive("\u00f7");
       });
       bindFastPress(document.querySelector("#ratioPlusKey"), () => {
-        if (selectedApp === "area") areaReceive("+");
+        if (selectedApp === "area" || selectedApp === "circle") areaReceive("+");
         if ((selectedApp === "fishing" || selectedApp === "factors" || selectedApp === "proportion" || selectedApp === "triangleRatio")) fishingReceive("+");
         if (selectedApp === "equation") equationReceive("+");
         if (selectedApp === "simultaneous") simultaneousReceive("+");
@@ -13960,7 +14326,8 @@
       powersNegativeStartButton.addEventListener("click", () => startPowersChallenge(false, false, true));
       powersRandomStartButton.addEventListener("click", () => startPowersChallenge(true));
       powersLogStartButton.addEventListener("click", () => startPowersChallenge(true, true));
-      chooseArea.addEventListener("click", showAreaCover);
+      chooseArea.addEventListener("click", () => showAreaCover());
+      chooseCircle.addEventListener("click", () => showAreaCover("circle"));
       chooseMentalDivision.addEventListener("click", showMentalDivisionCover);
       areaStartButton.addEventListener("click", startAreaChallenge);
       choosePreschool.addEventListener("click", showPreschoolCover);
