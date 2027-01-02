@@ -1261,6 +1261,26 @@
       .proportionMode:not(.triangleRatioMode) #proportionDiagram { order: -1; margin: 0; }
       .proportionMode:not(.triangleRatioMode) .fishingSteps { container-type: inline-size; min-width: 0; }
       .proportionMode:not(.triangleRatioMode) .fishingStep { font-size: min(1em, 9cqw); gap: 0.14em; }
+      #challengeView.proportionMode:not(.triangleRatioMode) #fishingProblemLine:has(#proportionDiagram:not([hidden])) {
+        container-type: size;
+        --similarity-gap: 8px;
+        gap: var(--similarity-gap);
+        padding-block: 8px 12px;
+      }
+      .proportionMode:not(.triangleRatioMode) #proportionDiagram:not([hidden]) {
+        width: min(100%, clamp(180px, 90cqh - 100px, 420px));
+      }
+      .proportionMode:not(.triangleRatioMode) #fishingProblemLine:has(#proportionDiagram:not([hidden])) .fishingSteps {
+        font-size: min(1em, max(21px, 6.6cqh));
+        gap: var(--similarity-gap);
+      }
+      @media (max-height: 690px) {
+        #challengeView.proportionMode:not(.triangleRatioMode) #fishingProblemLine:has(#proportionDiagram:not([hidden])) {
+          --similarity-gap: 4px;
+          padding-block: 4px 8px;
+          & .fishingQuestion { font-size: 18px; }
+        }
+      }
       .proportionMode:not(.triangleRatioMode) .fishingInput { font-size: inherit; }
       .proportionMode:not(.triangleRatioMode) .fishingDigit { width: var(--digit-frame-width); height: var(--digit-frame-height); }
       .proportionMode:not(.triangleRatioMode) .fishingFraction { grid-template-rows: 1.38em 3px 1.38em; min-width: 1.1em; }
@@ -5975,8 +5995,8 @@
         for (const [i, j] of pool) {
           if (i > 7 || j > 7 || j / i < 0.8 || j / i > 1.4) continue;
           for (let small = 2; small <= 6; small += 1) {
-            for (let large = small + 1; large <= 7; large += 1) {
-              if (small / large < 0.55 || small / large > 0.8) continue;
+            for (let large = small + 1; large <= 9; large += 1) {
+              if (large > 3 * small || small / large > 0.8) continue;
               const sides = [i * small, j * small, i * large, j * large];
               if (new Set(sides).size === 4) shapes.push(sides);
             }
@@ -5985,18 +6005,33 @@
         const similarity = ["enlarge", "shrink", "diagonals", "bases"].map(diagram => {
           const reverse = diagram === "shrink" || diagram === "bases";
           const [short, other, long, partner] = pick(shapes.filter(([s, t, u, v]) => {
+            const hourglass = diagram === "diagonals" || diagram === "bases";
+            if (hourglass ? u % s === 0 || u > 2 * s : u % s !== 0) return false;
             if (diagram === "bases" && t / s > 1.18) return false;
             return reverse ? String(s).length === String(v).length : String(t).length === String(u).length;
           }));
           const [a, b, c, d] = reverse
             ? [long, partner, short, other] : [short, other, long, partner];
-          const orders = [[b, c], [c, b]].map(([left, right]) => ({
-            sideB: String(left), sideC: String(right),
+          // x : b = c : a and x : c = b : a are equivalent. Prefer a single
+          // multiplication or division, then a product within the times table.
+          const choices = [[b, c], [c, b]].map(([reference, side]) => {
+            const common = gcd(side, a);
+            const n = side / common, den = a / common;
+            const rank = n === 1 || den === 1 ? 0 : reference / den <= 9 ? 1 : 2;
+            return { reference, side, n, den, rank };
+          });
+          choices.sort((p, q) => p.rank - q.rank || p.n + p.den - q.n - q.den);
+          const orders = choices.map(({ reference, side }) => ({
+            sideB: String(reference), sideC: String(side),
           }));
+          const { reference, side, n, den } = choices[0];
+          const scale = den === 1 ? ["×", String(n)] : n === 1 ? ["÷", String(den)]
+            : ["×", { type: "staticFraction", numerator: n, denominator: den }];
           return question("x の長さは何 cm？", [
-            [input("sideA", a), "：", input("sideB", b), "=", input("sideC", c), "：", variable],
-            [variable, "=", { type: "staticFraction", numerator: `${b} × ${c}`, denominator: a },
-              "=", input("sideAnswer", d), "cm"],
+            [variable, "：", input("sideB", reference), "=", input("sideC", side), "：", input("sideA", a)],
+            [String(side), "：", String(a), "=", input("ratioLeft", n), "：", input("ratioRight", den)],
+            [variable, "：", String(reference), "=", String(n), "：", String(den)],
+            [variable, "=", String(reference), ...scale, "=", input("sideAnswer", d), "cm"],
           ], { kind: "similarity", diagram, orders, values: [a, b, c, d] }, d + " cm");
         });
         return [...basicRatios, integerCross, ...fractionCross, ...similarity];
@@ -6960,9 +6995,9 @@
           const surface = short * long / 2;
           const altitude = areaFraction(2 * surface, hypotenuse);
           const steps = [
-            row([number("legA", short), operator("multiply", "×"), number("legB", long),
-              "÷ 2", "=", number("surface", surface), "cm²"], false),
-            row([number("knownArea", surface), "× 2", operator("divide", "÷"), number("hypotenuse", hypotenuse),
+            row([number("legA", short), "×", number("legB", long),
+              "÷", number("areaDivisor", 2), "=", number("surface", surface), "cm²"], false),
+            row([number("knownArea", surface), "×", number("doubleFactor", 2), "÷", number("hypotenuse", hypotenuse),
               "=", inputFraction("answer", altitude), "cm"], false),
           ];
           deck.push({
@@ -6970,7 +7005,7 @@
             measures: { short: areaFraction(short), long: areaFraction(long), hypotenuse: areaFraction(hypotenuse),
               surface: areaFraction(surface), height: altitude },
             answer: altitude, answerText: areaFractionText(altitude) + " cm", unit: "cm",
-            text: "直角三角形の面積を求めよ。", hint: [], steps,
+            text: "直角三角形の斜辺を底辺としたときの高さを求めよ。まず、面積を求めよう。", hint: [], steps,
             productOrders: areaProductOrders(steps[0].parts.slice(0, 3)),
             fields: steps.flatMap(step => areaPartFields(step.parts)),
           });
@@ -7050,7 +7085,12 @@
 
             // Work in hundredths throughout. The decimal point never occupies an input tile.
             const product = 314 * coefficient;
-            const written = (name, n, point = false) => ({ ...num(name, n), rightFirst: true, point });
+            const written = (name, n, point = false) => {
+              // A two-digit result from the last 3 × digit is entered left to right.
+              const singleDigitProduct = name === "ones" || name === "tens" || (name === "product" && coefficient < 10);
+              const onesFirst = singleDigitProduct && n >= 1000;
+              return { ...num(name, n), onesFirst, rightFirst: !onesFirst, point };
+            };
             const parts = [];
             if (coefficient >= 10 && coefficient % 10) {
               parts.push(written("ones", 314 * (coefficient % 10)),
